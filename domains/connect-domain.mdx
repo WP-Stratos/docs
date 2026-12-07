@@ -8,6 +8,8 @@ icon: "globe"
 
 Connecting a custom domain gives your WordPress site a real, branded web address instead of a placeholder URL. Whether you use WP Stratos's built-in DNS management or keep DNS with your existing registrar, this page walks through every step, from adding the domain in the Cloud Panel to confirming SSL is live.
 
+Just migrated your site and still seeing yourdomain.instratos.cloud instead of yourdomain.com? This is the page you need.
+
 <Note>
   Before you begin, make sure you have a domain name registered with any domain registrar (such as GoDaddy, Namecheap, or Cloudflare Registrar) and at least one WP Stratos site already created in your Cloud Panel.
 </Note>
@@ -17,10 +19,10 @@ Connecting a custom domain gives your WordPress site a real, branded web address
     Go to [cloud.wpstratos.com](https://cloud.wpstratos.com) and sign in with your WP Stratos credentials.
   </Step>
   <Step title="Open Change Domain">
-    From your dashboard, open the site you want to connect a domain to, then click **Change Domain** under your instance's name. This opens the **Set Your Domain** window.
+    From the **My Instances** page (the first page you see after logging in), open the relevant site you want to connect a domain to, then click **Change Domain** under your instance's name. This opens the **Set Your Domain** window.
   </Step>
   <Step title="Enter your domain and choose how to map it">
-    Type in your domain (for example, `yourdomain.com`) and click **Change** if you need to correct it. Below that, you'll see two  sections: **Set DNS Records** and **Set Nameservers**. Pick whichever matches how you want to manage this domain going forward.
+    Type in your domain (for example, `yourdomain.com`) and click **Change** if you need to correct it. If **Map your own domain** isn't already open, choose it first, then apply your changes by clicking **Use this domain**. Click **Change Domain** again and you'll see two sections: **Set DNS Records** and **Set Nameservers**. Pick whichever matches how you want to manage this domain going forward.
 
     <Tabs>
       <Tab title="Set DNS Records">
@@ -35,21 +37,21 @@ Connecting a custom domain gives your WordPress site a real, branded web address
         | `yourdomain.com` (or `@`) | A | _(shown in the Cloud Panel)_ |
         | `www.yourdomain.com` | CNAME | `yourdomain.com` |
 
-        That's two A records on the root domain and one CNAME for `www` pointing back at the root. The exact IP addresses are generated for your specific domain and shown right there in the modal, so copy them directly rather than reusing values from an old setup or another site.
+        That's two A records on the root domain and one CNAME for `www` pointing back at the root. The exact IP addresses are generated for your specific domain and shown right there in the modal, so copy them directly rather than reusing values from an old setup or another site. Ensure you replace any existing A records that point to `@` / your root domain instead of adding these alongside them, otherwise both resolve and only one wins.
 
         3. Wait anywhere from 2 minutes to a few hours for the records to propagate.
       </Tab>
       <Tab title="Set Nameservers">
         Hand DNS authority for this domain over to WP Stratos's managed Cloudflare DNS. You'll get a DNS zone editor inside the Cloud Panel, plus the option to enable the Cloudflare proxy on individual records later if you ever need it.
 
+        <Warning>
+          **Setting nameservers is a full DNS replacement** <br />If you don't back up and migrate your existing records, they will be lost. Switching nameservers does **not** migrate your existing DNS records over automatically. Anything you have set up at your old provider (MX records for email, TXT records for SPF/DKIM, CNAME records for third-party services) needs to be recreated inside the WP Stratos Cloud Panel once the switch takes effect. Write these down or export the zone file <u>before</u> you make the change. See [DNS Configuration](/domains/dns-configuration) for how to add them back.
+        </Warning>
+
         1. Log in to your domain provider's panel.
         2. Remove your domain's current nameservers (whatever they happen to be, your registrar's default, a previous host, and so on).
         3. Set the nameservers to the pair shown in your Cloud Panel modal. These are generated per domain, something like `norm.ns.cloudflare.com` and `thea.ns.cloudflare.com`, and will be different for every domain you connect. Always copy the exact values shown to you rather than reusing a pair from a different site.
         4. Wait anywhere from 2 minutes up to a few hours for the nameservers to propagate.
-
-        <Warning>
-          Switching nameservers does **not** migrate your existing DNS records over automatically. Anything you have set up at your old provider (MX records for email, TXT records for SPF/DKIM, CNAME records for third-party services) needs to be recreated inside the WP Stratos Cloud Panel once the switch takes effect. Write these down before you make the change. See [DNS Configuration](/domains/dns-configuration) for how to add them back.
-        </Warning>
       </Tab>
     </Tabs>
   </Step>
@@ -57,7 +59,7 @@ Connecting a custom domain gives your WordPress site a real, branded web address
     After updating records or nameservers, allow time for the change to spread across the internet. Most of the time this takes somewhere between 2 minutes and a few hours, though it can occasionally stretch to 48 hours depending on your previous TTL settings.
   </Step>
   <Step title="Confirm SSL is active">
-    Once your domain resolves correctly, WP Stratos automatically provisions a free Let's Encrypt SSL certificate for your site. In the Cloud Panel, check the domain's SSL status, a green indicator confirms your certificate is active and HTTPS is enabled.
+    Once your domain resolves correctly, WP Stratos automatically provisions a business SSL certificate for your site - this can take 30 minutes to 2 hours after DNS propagation completes. In the Cloud Panel, check the domain's SSL status, a green indicator confirms your certificate is active and HTTPS is enabled.
   </Step>
 </Steps>
 
@@ -65,12 +67,18 @@ Connecting a custom domain gives your WordPress site a real, branded web address
   DNS propagation time varies depending on your previous TTL settings and your visitors' DNS resolvers. You can use a tool like [whatsmydns.net](https://www.whatsmydns.net) to check propagation status from multiple locations worldwide.
 </Info>
 
+<Tip>
+  **Known fix for the endless loading server error** <br />Reload the page. After reloading, you'll see your domain has been switched. <br />If the domain hasn't changed after reloading, ensure that the domain doesn't already exist in **My Hosting** > **Domains** (change the hosting account if relevant). If you see the domain there, set the domain as primary by clicking the star in the **Actions** column. <br />After confirming, this may result in an additional wait + server error. After the server error, close the confirmation modal and reload the page - your domain should now be changed.<br /><br />If you still can't switch your domain, please [contact us](https://wpstratos.com/contact).
+</Tip>
+
 ## Not Sure Who Your Registrar Is?
 
 Plenty of people bought a domain years ago and forgot where. If that's you, the registrar-specific steps below won't do much good until you know which one to follow. Good news, figuring it out takes about ten seconds.
 
 <Tip>
   Run your domain through [ICANN Lookup](https://lookup.icann.org/en) and check the **Registrar** field in the results. That's who you need to log in to below. WHOIS privacy services mask your personal contact details, not this field, so it shows up even when everything else in the report is hidden.
+
+  If your domain is registered with a reseller like Tucows, find their WHOIS server - in Tucows' case, that's [tucowsdomains.com/whois-search](https://tucowsdomains.com/whois-search/) - enter your domain into the search box and in the results page, find **Registration Service Provider**. There you'll find your reseller's contact information.
 </Tip>
 
 If ICANN Lookup comes back empty, or the domain shows a status like "pending delete" or doesn't resolve at all, search your email inbox for "domain" or "renewal." Whoever sent that first purchase receipt is your registrar, and their name is usually right there in the sender address.
