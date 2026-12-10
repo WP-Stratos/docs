@@ -59,7 +59,11 @@ A direct shortcut into phpMyAdmin for the instance's database, for anyone who ne
 
 ## Remote wp-config.php Edits
 
-Introduce changes to your WordPress configuration file without opening an FTP client. Click **Create Config** to add a new value, and every config you've added shows up in a searchable, sortable table with its name, value, and type. Edit or remove any entry using the action buttons next to it. This is the same place you'd add a constant like `WP_POSTMAN_API_KEY` if you'd rather not edit `wp-config.php` by hand, see the [WP Postman overview](/plugins/wp-postman/overview) for why that constant matters.
+Introduce changes to your WordPress configuration file without opening an FTP client. Click **Create Config** to add a new value, and every config you've added shows up in a searchable, sortable table with its name, value, and type. Edit or remove any entry using the action buttons next to it.
+
+<Note>
+  You no longer need to add a `WP_POSTMAN_API_KEY` here. It was deprecated in WP Postman 3.9.2, and keys are now issued automatically. See [Manual API keys](/plugins/wp-postman/smtp-configuration#manual-api-keys-deprecated) for details.
+</Note>
 
 ## WordPress User Management
 

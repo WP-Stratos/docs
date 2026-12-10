@@ -14,18 +14,28 @@ Everything on this page lives under **WP Postman → General**. Pick a delivery 
 
 ## WP Postman (the native relay)
 
-This is what's selected by default whenever a `WP_POSTMAN_API_KEY` constant is present in `wp-config.php`. If that constant is missing, the plugin falls back to PHP Mail on activation so your site still attempts to send something, but nothing will actually be delivered reliably until you add the key.
+This is the default on WP Stratos, and there's no API key to add. Your site gets its own key automatically, tied to your site's domain.
 
 | Field | What it does | Guidance |
 | --- | --- | --- |
 | **From Email Address** | The local part of your sending address. The domain half is fixed to your site's own hostname and can't be changed here, so a site at `example.com` will always send from `something@example.com`. | Safe to change anytime. `wppostman@yourdomain.com` is a reasonable default; some teams prefer `noreply@` or `hello@` depending on whether they want replies. |
 | **From Name** | The display name recipients see next to the address. | Safe to change anytime. Use your site or business name, not a person's name, unless the mail is genuinely from one person. |
-| **API key status banner** | Read-only. Shows whether `WP_POSTMAN_API_KEY` is currently defined in `wp-config.php`. | Not editable from the dashboard by design. Add the constant yourself: `define('WP_POSTMAN_API_KEY', 'your-key-here');`, placed above the line that reads `/* That's all, stop editing! */`. If the banner says your From address is not authorised, [refresh your API key](#refresh-your-api-key-after-a-domain-change). |
+| **API key status banner** | Read-only. Shows whether your site's API key is working. | Nothing to configure, WP Stratos issues and manages the key for you. If the banner says your From address is not authorised, [refresh your API key](#refresh-your-api-key-after-a-domain-change). |
 | **Auto DKIM Signing** | A live DNS check, not a setting. Queries a public DNS resolver for a TXT record at `_mb.yourdomain.com` and reports whether it's present. | Nothing to configure. If the badge reads **Not Configured**, your domain either isn't using WP Stratos DNS yet or the record hasn't propagated. See [DNS Configuration](/domains/dns-configuration) or contact support if it's been more than a few hours. |
 
 <Info>
-  The API key is deliberately kept out of the database and out of the settings form. Storing send credentials as a `wp-config.php` constant instead of a WordPress option means the key survives a database import or a site clone without landing somewhere it shouldn't, and it can't be read back out through the REST API or an exported options table.
+  Your key can only send mail from your own site's domain, and it's never shown in the WP Postman settings. If it ever stops being accepted, WP Postman requests a new one and retries the email.
 </Info>
+
+### Manual API keys (deprecated)
+
+<Badge color="red">Deprecated in WP Postman 3.9.2</Badge>
+
+Before version 3.9.2, you had to add a `WP_POSTMAN_API_KEY` constant to `wp-config.php`, either by hand or through [Developer Settings](/cloud-panel/developer-settings). That no longer works. From 3.9.2 on, your site's key is issued automatically.
+
+Still have the old constant in `wp-config.php`? You don't need to do anything. WP Postman uses your site's automatic key instead.
+
+If you're on a version older than 3.9.2, update WP Postman to get an automatic key.
 
 ### Refresh your API key after a domain change
 

@@ -16,7 +16,7 @@ WP Postman doesn't add one SMTP connection. It gives you eight, and they work in
 
 <Steps>
   <Step title="The native WP Postman relay">
-    When you select the default **WP Postman** delivery method, the plugin skips SMTP entirely. It hooks `pre_wp_mail`, builds a signed MIME message with PHPMailer locally, then hands that raw message to WP Stratos's managed delivery API over an outbound HTTPS request. No SMTP handshake, no SMTP port. This matters on hosts and networks that throttle or block outbound port 587/465/2525, since HTTPS on port 443 almost never is. It's also why this is the fastest path to get working: paste one API key into `wp-config.php` (or add it remotely through [Developer Settings](/cloud-panel/developer-settings) if you'd rather not touch files directly) and mail starts flowing, no host or port lookup required.
+    When you select the default **WP Postman** delivery method, the plugin skips SMTP entirely. It hooks `pre_wp_mail`, builds a signed MIME message with PHPMailer locally, then hands that raw message to WP Stratos's managed delivery API over an outbound HTTPS request. No SMTP handshake, no SMTP port. This matters on hosts and networks that throttle or block outbound port 587/465/2525, since HTTPS on port 443 almost never is. It's also why this is the fastest path to get working: your site's API key is issued automatically, so mail starts flowing with no key to paste and no host or port to look up.
   </Step>
   <Step title="Every other delivery method">
     SMTP.com, Brevo, Mailgun, SendGrid, Gmail, and Other SMTP all configure PHPMailer's native SMTP client through the `phpmailer_init` hook, the same mechanism most SMTP plugins use. These are real SMTP connections to real SMTP hosts, authenticated with the credentials you provide.
@@ -25,11 +25,15 @@ WP Postman doesn't add one SMTP connection. It gives you eight, and they work in
 
 That split is worth understanding before you touch any settings, because it changes what shows up in your [email logs](/plugins/wp-postman/email-logs) later. Messages sent through the native relay get a transaction ID and a live, queryable delivery status. Messages sent through SMTP only ever report **Sent** or **Failed**, because standard SMTP has no built-in mechanism to confirm the receiving server actually placed the message in an inbox.
 
+<Note>
+  Adding a `WP_POSTMAN_API_KEY` to `wp-config.php` was deprecated in WP Postman 3.9.2. See [Manual API keys](/plugins/wp-postman/smtp-configuration#manual-api-keys-deprecated) if your site still has one.
+</Note>
+
 ## The eight delivery methods, at a glance
 
 | Method | Connection type | Best for |
 | --- | --- | --- |
-| **WP Postman** | Managed HTTPS relay | Default choice. Works with one API key, no SMTP port dependency, gives you delivery status tracking. |
+| **WP Postman** | Managed HTTPS relay | Default choice. API key issued automatically, no SMTP port dependency, gives you delivery status tracking. |
 | **PHP Mail** | Local `mail()` | Testing only. No authentication headers, weakest deliverability of any option here. |
 | **SMTP.com** | SMTP, port 2525 | Sites already running a SMTP.com relay account. |
 | **Brevo** | SMTP, port 587 | Sites already sending marketing or transactional mail through Brevo (formerly Sendinblue). |
@@ -53,7 +57,7 @@ WP Postman adds one sub-level admin menu item with five tabs **(Settings → WP 
 | **General** | The delivery method picker and every provider's connection fields. |
 | **Test Email** | A minimal send form: To, Subject, Message. The fastest way to confirm a configuration change actually works. |
 | **Debug Log** | The raw request and response from the most recent API-based send attempt, useful when a support ticket needs exact detail. |
-| **Server Info** | PHP version, WordPress version, OS, and whether the `WP_POSTMAN_API_KEY` constant is currently defined. |
+| **Server Info** | PHP version, WordPress version, OS, the relay address, and whether your site's API key is working. |
 | **Mail Log** | The full send history described above, with a live count badge showing total logged messages. |
 
 <Note>

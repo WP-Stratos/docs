@@ -48,7 +48,7 @@ Every action here reports back with a short status message, and any tile tied to
 
 ## Mail Delivery
 
-Next to Performance, administrators also see a Mail Delivery card once WP Postman is installed. The status pill tells you exactly what's happening: **Delivering** with your chosen mailer and a DKIM-signed badge when everything's configured correctly, **PHP mail()** as a warning if you haven't set up a real mailer yet, **API key missing** if WP Stratos Relay is selected without its key defined, or **Inactive** and **Not installed** prompts if WP Postman isn't running.
+Next to Performance, administrators also see a Mail Delivery card once WP Postman is installed. The status pill tells you exactly what's happening: **Delivering** with your chosen mailer and a DKIM-signed badge when everything's configured correctly, **PHP mail()** as a warning if you haven't set up a real mailer yet, **API key missing** if WP Stratos Relay is selected but your site doesn't have a key yet, or **Inactive** and **Not installed** prompts if WP Postman isn't running.
 
 Once mail is flowing, a row of three numbers shows your last 30 days: total sent, delivered, and failed. Below that, links go straight to WP Postman's [Mail Log](/plugins/wp-postman/email-logs) and settings screen, or to the installer if WP Postman isn't active yet.
 
