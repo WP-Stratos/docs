@@ -20,6 +20,17 @@ Each domain has its own PHP version, checked and changeable from Advanced settin
 
 Direct file access is available through SSH and SFTP for anyone who wants to work outside the Cloud Panel's file manager, whether that's syncing files with a local development environment, running WP-CLI commands, or scripting a deployment.
 
+### Create an SSH account
+
+1. Log in to [WP Stratos Cloud](https://cloud.wpstratos.com).
+2. Go to **My Hosting**.
+3. Open **SSH Accounts**.
+4. Click **Add Account**.
+5. Choose your authentication method.
+6. Click **Add Account** to save.
+
+Once you're connected, you can run WP-CLI commands on your site. One common use is [refreshing your WP Postman API key after a domain change](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change).
+
 ## Git Repository Deployments
 
 Connect a WordPress instance directly to a Git repository and manage code the way you'd manage any other software project:

@@ -32,6 +32,12 @@ Before adjusting any configuration, review the email logs to identify the exact 
   Follow the [SMTP Configuration guide](/plugins/wp-postman/smtp-configuration) to complete the setup. Once credentials are saved, use the test email feature (described below) to confirm delivery works.
 </Accordion>
 
+<Accordion title="From address is not authorised for this key">
+  This shows up after you change your site's domain. Your WP Postman API key is tied to the old domain, so mail from the new one gets rejected.
+
+  You can wait up to a day for the key to refresh by itself, or fix it now with a few commands over SSH. See [Refresh your API key after a domain change](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change).
+</Accordion>
+
 <Accordion title="Authentication error">
   An authentication error means the SMTP server accepted the connection but rejected your login credentials. Double-check that the **SMTP username and password** in **Settings → WP Postman → General** exactly match those provided by your email service.
 

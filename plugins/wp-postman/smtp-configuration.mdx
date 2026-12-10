@@ -20,12 +20,85 @@ This is what's selected by default whenever a `WP_POSTMAN_API_KEY` constant is p
 | --- | --- | --- |
 | **From Email Address** | The local part of your sending address. The domain half is fixed to your site's own hostname and can't be changed here, so a site at `example.com` will always send from `something@example.com`. | Safe to change anytime. `wppostman@yourdomain.com` is a reasonable default; some teams prefer `noreply@` or `hello@` depending on whether they want replies. |
 | **From Name** | The display name recipients see next to the address. | Safe to change anytime. Use your site or business name, not a person's name, unless the mail is genuinely from one person. |
-| **API key status banner** | Read-only. Shows whether `WP_POSTMAN_API_KEY` is currently defined in `wp-config.php`. | Not editable from the dashboard by design. Add the constant yourself: `define('WP_POSTMAN_API_KEY', 'your-key-here');`, placed above the line that reads `/* That's all, stop editing! */`. |
+| **API key status banner** | Read-only. Shows whether `WP_POSTMAN_API_KEY` is currently defined in `wp-config.php`. | Not editable from the dashboard by design. Add the constant yourself: `define('WP_POSTMAN_API_KEY', 'your-key-here');`, placed above the line that reads `/* That's all, stop editing! */`. If the banner says your From address is not authorised, [refresh your API key](#refresh-your-api-key-after-a-domain-change). |
 | **Auto DKIM Signing** | A live DNS check, not a setting. Queries a public DNS resolver for a TXT record at `_mb.yourdomain.com` and reports whether it's present. | Nothing to configure. If the badge reads **Not Configured**, your domain either isn't using WP Stratos DNS yet or the record hasn't propagated. See [DNS Configuration](/domains/dns-configuration) or contact support if it's been more than a few hours. |
 
 <Info>
   The API key is deliberately kept out of the database and out of the settings form. Storing send credentials as a `wp-config.php` constant instead of a WordPress option means the key survives a database import or a site clone without landing somewhere it shouldn't, and it can't be read back out through the REST API or an exported options table.
 </Info>
+
+### Refresh your API key after a domain change
+
+Your WP Postman API key only works for the domain it was issued to. If you switch your site to a new domain, like going from `yoursite.instratos.cloud` to `yourdomain.com`, the old key can stick around and you'll see something like this in **Settings → WP Postman**:
+
+```text
+API key: Working, but From address (yourdomain.com) is not authorised for this key (yoursite.instratos.cloud)
+```
+
+Until the key is refreshed, mail from your new domain gets rejected. WP Stratos checks for a new key once a day, so this usually clears up without you, but you can fix it right now over SSH.
+
+<Steps>
+  <Step title="Create an SSH account">
+    Already have one? Skip ahead.
+
+    1. Log in to [WP Stratos Cloud](https://cloud.wpstratos.com).
+    2. Go to **My Hosting**.
+    3. Open **SSH Accounts**.
+    4. Click **Add Account**.
+    5. Choose your authentication method.
+    6. Click **Add Account** to save.
+  </Step>
+  <Step title="Check your site's domain">
+    Connect to your site over SSH and run:
+
+    ```bash
+    wp option get home
+    ```
+
+    This should print your new domain. If it still shows the old one, stop here and finish [connecting your domain](/domains/connect-domain) first. The key is issued for whatever domain shows up here.
+  </Step>
+  <Step title="Get a new key">
+    ```bash
+    wp eval 'WP_Stratos_Relay::sync();'
+    wp transient delete wpp_relay_key_status
+    ```
+
+    The first command requests a key for your current domain. It doesn't print anything, even when it works. The second clears the saved key status so you see the new result right away. If it warns that the transient wasn't deleted, there was nothing saved to clear and you can ignore it.
+  </Step>
+  <Step title="Confirm it worked">
+    Reload **Settings → WP Postman**. The message should be gone. Then send yourself a message from the **Test Email** tab to be sure.
+  </Step>
+</Steps>
+
+<Note>
+  These commands are safe to run more than once. If a new key can't be issued, your existing key stays in place.
+</Note>
+
+<AccordionGroup>
+  <Accordion title="I don't want to use SSH">
+    Give it up to a day and the daily check should refresh the key for you.
+
+    If you can't wait, install the free WP Crontrol plugin, go to **Tools → Cron Events**, find `wp_stratos_relay_sync`, and click **Run now**. Wait five minutes, then reload the WP Postman settings page. You can delete WP Crontrol when you're done.
+  </Accordion>
+
+  <Accordion title="The message is still there">
+    Check your site's [error log](/cloud-panel/logs) for a line starting with `WP Stratos relay:`. If it says `no token issued (HTTP 403)`, your new domain most likely isn't fully connected to your site yet. Make sure it's set as your [main domain](/domains/connect-domain#setting-or-changing-your-main-domain), then run the commands again.
+
+    Still stuck? Email [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com) with your domain and the line from the log.
+  </Accordion>
+
+  <Accordion title='Class "WP_Stratos_Relay" not found'>
+    WP Stratos Environment is inactive or out of date. Activate and update it, then run the commands again.
+  </Accordion>
+
+  <Accordion title="It's happening on a staging site">
+    A staging site's key only covers its own address. If staging is set to send from your live domain, mail gets rejected, and refreshing the key won't change that. Set the From address to your staging domain instead.
+  </Accordion>
+
+  <Accordion title="Mail sends now, but lands in spam">
+    Look at **Auto DKIM Signing** in **Settings → WP Postman**. Your new domain needs its own `_mb` TXT record, which doesn't carry over from the old domain. If the badge reads **Not Configured**, see [DNS Configuration](/domains/dns-configuration).
+  </Accordion>
+</AccordionGroup>
 
 ## PHP Mail
 

@@ -61,6 +61,9 @@ Just migrated your site and still seeing yourdomain.instratos.cloud instead of y
   <Step title="Confirm SSL is active">
     Once your domain resolves correctly, WP Stratos automatically provisions a business SSL certificate for your site - this can take 30 minutes to 2 hours after DNS propagation completes. In the Cloud Panel, check the domain's SSL status, a green indicator confirms your certificate is active and HTTPS is enabled.
   </Step>
+  <Step title="Check that email still sends">
+    In your WordPress admin, open **Settings → WP Postman**. If it says your From address is not authorised, your email key is still tied to the old domain. It should refresh within a day, or you can [refresh it yourself](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change) in a couple of minutes.
+  </Step>
 </Steps>
 
 <Info>
