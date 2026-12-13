@@ -1,0 +1,60 @@
+---
+title: "WP Stratos AI: the /.well-known/ sign-in check"
+sidebarTitle: "AI sign-in and /.well-known/"
+icon: "key-round"
+description: "What the WP Stratos AI diagnostic about /.well-known/ means, why it sometimes shows up on a site where nothing is wrong, and what to do if an AI client really can't sign in."
+keywords: ["WP Stratos AI", "MCP", ".well-known", "oauth-protected-resource", "ChatGPT", "Claude", "Codex", "diagnostics"]
+---
+
+When you connect an AI client like Claude, ChatGPT or Codex to WP Stratos AI, the client first reads two small sign-in documents from your domain. WP Stratos AI's Diagnostics checks that it can, under the name **AI clients can read this site's sign-in details**. This page covers what that check looks at and what to do when it warns you.
+
+## The two addresses
+
+AI clients follow the OAuth standards for MCP, which put the sign-in documents at fixed addresses on your domain root:
+
+| Address | What it tells the client |
+| - | - |
+| `/.well-known/oauth-protected-resource` | That your site's MCP endpoint needs sign-in, and where to sign in |
+| `/.well-known/oauth-authorization-server` | The sign-in, token and revoke addresses to use |
+
+WordPress serves both. Open them in a browser on your site and you should see a page of JSON starting with `{"resource":` and `{"issuer":`.
+
+WP Stratos AI also publishes copies under its own address, for clients that look there:
+
+* `/wp-json/wp-stratos-ai/v1/mcp/.well-known/oauth-protected-resource`
+* `/wp-json/wp-stratos-ai/v1/mcp/.well-known/oauth-authorization-server`
+
+## On WP Stratos this path is open
+
+WP Stratos passes `/.well-known/oauth-*` straight to WordPress, so on a WP Stratos site the check should pass. If it warns that your host blocks or intercepts `/.well-known/`, the usual cause is the test itself, not a block.
+
+The check works by having your site request its own address. Now and then that request times out (a slow moment, a restart, heavy traffic). Pre-release builds of the plugin read the missing answer as a block, while released versions report it as "couldn't check".
+
+## What to do about the warning
+
+<Steps>
+  <Step title="Run the checks again">
+    Go to **WP Stratos AI → Dashboard**, find **Diagnostics** and press **Re-run**. Most of the time the warning goes away on its own.
+  </Step>
+  <Step title="Look at the addresses yourself">
+    Open `https://your-domain/.well-known/oauth-protected-resource` in a browser. JSON that starts with `{"resource":` and names your site means clients can read it, whatever the check said.
+  </Step>
+  <Step title="Try the client">
+    Connect the AI client again. If it gets to the WordPress sign-in screen, the documents are fine.
+  </Step>
+  <Step title="Still stuck? Contact Mission Control">
+    If the address shows an error page or someone else's JSON, or a client still can't sign in, contact [Mission Control](https://wpstratos.com/support). Mention the Diagnostics result and your domain, and we'll check the server side.
+  </Step>
+</Steps>
+
+## Which clients care
+
+The plugin points clients at its own copies when the root addresses don't answer, so **Claude** and most other clients connect either way. **ChatGPT** and **Codex** only read the root addresses, so those two are the ones that fail when `/.well-known/` really is blocked.
+
+## Don't upload the files by hand
+
+Some guides suggest saving the two documents as static files in a `.well-known` folder. Skip that on WP Stratos. A static copy takes over from WordPress for good and never updates, so it goes stale the moment your site address changes or a plugin update adds a permission, and clients then fail in harder-to-spot ways. The Diagnostics check flags stale copies, but it's simpler not to have them.
+
+<Note>
+  A domain that points somewhere else, or a full-site redirect, also stops these addresses from reaching WordPress. See [Known WordPress Issues](/troubleshooting/known-issues).
+</Note>
