@@ -1,93 +1,91 @@
 ---
-title: "WP Postman Email Logs: View Delivery History and Errors"
+title: "Read WP Postman's Email Logs"
 sidebarTitle: "Email Logs"
-description: "Learn how to read WP Postman's email logs to verify delivery, diagnose failed messages, and troubleshoot your SMTP configuration quickly."
+description: "Check whether a WordPress email was sent or delivered, read the error on a failed one, and choose how long WP Postman keeps the log and the message contents."
 keywords: ["wordpress email log", "check wordpress email delivery status", "wordpress email troubleshooting", "wp postman delivery history"]
 icon: "activity"
 ---
 
-Every message WordPress attempts to send through WP Postman, on any of the eight delivery methods, writes an entry to the Mail Log. It's the fastest way to answer the question "did that email actually go out," and it's usually the first place to look before changing any configuration.
+import PostmanVersion from "/snippets/wp-postman-version.mdx";
+
+When a customer says an email never came, look here first. The Mail Log lists the emails WP Postman has sent, with the error if one failed. It's under **Settings → WP Postman → Mail Log**.
+
+<PostmanVersion />
+
+<Note>
+  Emails sent with **PHP Mail** aren't logged. Every other delivery method is.
+</Note>
 
 ## Reading the log
 
-Open **Settings → WP Postman → Mail Log**. Four numbers sit at the top:
+The numbers at the top count everything still in the log.
 
-| Stat | What it counts |
+| Status | What it means |
 | --- | --- |
-| **Total** | Every logged send attempt, across all statuses and all delivery methods. |
-| **Accepted** | Messages the delivery method's server or API accepted for sending. This does not mean the message reached an inbox, only that the handoff succeeded. |
-| **Delivered** | A confirmed subset of Accepted, verified against the sending platform's own delivery data. Only available for messages sent through the native WP Postman relay, explained below. |
-| **Failed** | Messages rejected at send time, whether by authentication failure, connection failure, or an outright rejection from the receiving server. |
+| **Accepted** or **Sent** | The relay or your provider took the email. It may still be on its way, or in spam |
+| **Delivered** | The recipient's mail server accepted it. You only get this with the WP Postman relay |
+| **Failed** | It wasn't sent. Open the row to see why |
 
-Below the stats, each row shows a status dot, the subject line, recipient, sender, which delivery method handled it, and a timestamp. Click any row to expand full detail: exact recipients, sender with display name, sent timestamp in UTC, delivery method, an HTTP status code where one applies, and for failures, the specific error message returned.
+Click a row for the recipients, sender, time, method and error message. Relay emails also have a response code. SMTP emails show a dash there, which is normal.
 
-## Sent versus Delivered, and why it matters
+Times are in your site's own timezone, the one under **Settings → General**.
 
-This is the one distinction worth understanding before you draw any conclusion from the log.
+### When does Sent turn into Delivered?
 
-<AccordionGroup>
-  <Accordion title="Sent: the message left your site successfully">
-    For SMTP-based methods (SMTP.com, Brevo, Mailgun, SendGrid, Gmail, Other SMTP), this is the only positive status you'll ever see. Standard SMTP confirms that the receiving mail server accepted the message for further processing. It does not, and structurally cannot, confirm that the message landed in an inbox rather than a spam folder, or that it wasn't silently dropped somewhere downstream. A row reading Sent for one of these methods is good news, but it isn't proof of inbox placement.
-  </Accordion>
+WP Postman checks recent relay emails while you have the Mail Log open, so give the page a moment. **Fetch Live Status** in an open row checks one email right away.
 
-  <Accordion title="Delivered: confirmed by the platform, relay method only">
-    Messages sent through the native WP Postman relay carry a transaction ID. Expanding one of these log rows shows a **Fetch Live Status** button that queries the delivery platform directly and can flip the row's status from Sent to Delivered once the platform confirms the message reached its destination. This check also runs automatically in the background for recent messages. If you never see a row move to Delivered, that's worth investigating (a bounce, a spam-folder placement your recipient hasn't checked, or a genuinely stuck message), rather than assuming Sent was good enough.
-  </Accordion>
-</AccordionGroup>
+If an email stays on Sent, ask the person to look in their spam folder. Several stuck emails to the same company usually means that company's filter is holding them.
 
-<Note>
-  A missing HTTP status code (shown as a dash) is normal for SMTP-based methods. Response codes are only populated for API-based sends, since standard SMTP reports success or failure through the protocol handshake itself rather than an HTTP status.
-</Note>
+## Preview the email
 
-## Message body preview
+Open a row to see the message the way it was sent <Badge color="blue">3.9+</Badge>. It's a quick way to spot a broken template or a missing order number.
 
-Each expanded row shows the message body as it was actually sent, rendered as HTML in a sandboxed frame if the message was HTML, or as plain text otherwise. This is frequently more useful than the subject and recipient alone, since a broken email template (a missing variable, an unrendered shortcode, a stray line of raw HTML) is usually invisible until you see the body exactly as WordPress generated it.
+This needs **Store Body** to be on. Messages over about 64 KB are cut off in the preview, but the email itself was sent in full.
 
-Whether this preview is available depends on the **Store Body** setting, described below.
+## Retention and privacy
 
-## Retention and storage settings
+Both settings are at the top of the Mail Log and save as soon as you click.
 
-Two independent controls sit at the top of the Mail Log screen, both saved instantly with no separate Save button.
-
-<AccordionGroup>
-  <Accordion title="Log Retention: situational, pick based on how you use the log">
-    Six options: Off, 1 Day, 7 Days, 1 Month, 6 Months, Forever. The default is 7 Days, which the plugin enforces by deleting expired rows every time the Mail Log screen loads.
-
-    For most sites, 7 to 30 days is enough to catch and diagnose a delivery problem without the table growing indefinitely. Set it to **Off** only if you have a specific reason not to log at all, doing so means you lose your only record when a customer reports a missing password reset email. Reserve **Forever** for sites under a specific compliance or audit requirement, since an unbounded table on a high-volume sending site will eventually become large enough to slow down the Mail Log screen itself.
-  </Accordion>
-
-  <Accordion title="Store Body: situational, weigh debugging value against database size and content sensitivity">
-    Defaults to on. When enabled, the full message body (HTML or plain text) is saved alongside every log entry, up to roughly 64KB per message, with anything longer truncated. When disabled, the log still records everything else (recipient, subject, status, error), just not the content of the message itself.
-
-    Turn this off if your emails routinely contain sensitive content you'd rather not have sitting in a second location in your database, or if you're on a storage-constrained hosting plan and sending genuinely high volume. Keep it on for most sites: being able to see the exact rendered body of a failed or malformed email is usually the fastest way to find a broken template, and it's a much smaller cost than the time spent debugging blind.
-  </Accordion>
-</AccordionGroup>
-
-## Clearing the log
-
-A **Clear All** button appears whenever the log has at least one entry. It truncates the entire table immediately.
+| Setting | Default | Options |
+| --- | --- | --- |
+| **Log Retention** | 7 Days | Off, 1 Day, 7 Days, 1 Month, 6 Months, Forever |
+| **Store Body** | On | On or Off |
 
 <Warning>
-  This is irreversible and not scoped to a date range or delivery method, it empties the entire log in one action. There's no confirmation beyond the button click itself, so don't reach for it as a way to tidy up a handful of test entries. If you only want old test sends gone, let retention handle it, or just leave them, they'll age out.
+  Choosing a shorter time deletes older entries **straight away**. Going from 6 Months to 7 Days can't be undone, so save anything you need first.
 </Warning>
 
-## Using the log to troubleshoot
+**How long should you keep it?** A week is plenty for most sites. A month helps if customers tend to report problems late. Forever will grow your database, and it's rarely a good idea with personal data in the log.
+
+**Off** stops new entries. Old ones stay until you click **Clear All**.
+
+<Warning>
+  With **Store Body** on, your database keeps a copy of every message, including password reset links, order details and whatever people type into your forms. Anyone with administrator access or a copy of your database can read them. If your emails are sensitive, turn it off. You'll still get the recipient, subject and error.
+</Warning>
+
+Turning Store Body off only affects new emails. Use **Clear All** to remove the messages already stored.
+
+### Clear the log
+
+**Clear All** deletes every entry after you confirm. You can't get them back, and you can't choose a date range.
+
+## Find out why an email failed
 
 <Steps>
-  <Step title="Filter by eye, not by field">
-    The log doesn't have a built-in filter or search box. For a small number of entries this doesn't matter, for a busy site, narrow your search visually by scanning the status dots first, since Failed rows are the ones that need attention.
+  <Step title="Look for Failed rows">
+    The log has no search or filter, so scan the status dots. There are 25 emails to a page.
   </Step>
-  <Step title="Open the failed row and read the exact error">
-    The error message field is the literal response from the delivery method's server or API, not a WP Postman-generated summary. An authentication failure, a rejected sender domain, and a connection timeout all produce distinctly different text here, and that text is the fastest path to the right fix in [Delivery Method Configuration](/plugins/wp-postman/smtp-configuration).
+  <Step title="Read the error">
+    It comes from the relay or your provider. Look it up in [Email Delivery](/troubleshooting/email-delivery).
   </Step>
-  <Step title="Cross-check against Debug Log for API-based failures">
-    If the failed message was sent through the native WP Postman relay, the **Debug Log** tab holds the full raw request and response for the most recent attempt, useful when you need more detail than the summarized error message in the Mail Log row.
+  <Step title="Open the Debug Log if it just happened">
+    It shows the address WP Postman called, the recipients and the reply for the last relay email. It's cleared after an hour, and the message itself isn't in it.
   </Step>
-  <Step title="Send a fresh test after any fix">
-    Once you've changed a setting based on what the log told you, send another test email and confirm the new attempt logs as Sent (or Delivered) before considering the issue closed.
+  <Step title="Fix it, then send a test">
+    Use the **Test Email** tab and check that the new row says Sent or Delivered.
   </Step>
 </Steps>
 
 <Tip>
-  A pattern of Sent-but-never-Delivered rows for the native relay method, especially all addressed to the same domain, usually points to a receiving-side spam filter rather than anything wrong with your WP Postman configuration. Check your domain's SPF, DKIM, and DMARC records next, not your SMTP credentials.
+  The [Mail Log widget](/plugins/wp-stratos-environment/mail-log-widget) puts the last 30 days on your WordPress dashboard.
 </Tip>

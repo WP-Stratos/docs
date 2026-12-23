@@ -1,0 +1,66 @@
+---
+title: "Use AI to Check and Tune Aero"
+sidebarTitle: "Use it with Aero"
+description: "Ask Claude or ChatGPT why a page is slow, warm your cache or convert images with Aero. See which tools you need to switch on and which ones ask for approval."
+keywords: ["ai wordpress speed optimization", "claude core web vitals wordpress", "aero ai tools", "mcp wordpress performance"]
+icon: "zap"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+A connected AI app can look at your Aero setup and tell you what was optimized on a page and what it found in the cache. With your permission it can change settings too.
+
+<AiVersion />
+
+<Note>
+  Update Aero first if it's older than 2.11, because optimization levels aren't available before that. Results from real visits need 2.12.
+</Note>
+
+## What it can do
+
+| Tool | What it does | At the start |
+| --- | --- | --- |
+| **Status** | Shows your level, features and cache state | On |
+| **Page report** | Loads one page as a visitor and lists what Aero did to it | On |
+| **Get settings** | Lists every Aero setting and its value | On |
+| **Warm cache** | Starts the Cache Warmer | On |
+| **Optimize images** | Starts, checks or stops a bulk conversion | On |
+| **Set level** | Switches between Safe, Balanced and Aggressive | **Off** |
+| **Update settings** | Changes most Aero settings | **Off** |
+| **Update advanced settings** | Changes Edge Cache, Defensive Mode, Batcache, Debug and Guest Mode | **Off** |
+
+Page report works for anyone who can edit posts. The others need an administrator. A **Read + write content** connection doesn't include warming the cache, converting images or changing settings, so choose **Full access** or **Custom** for those.
+
+Setting a level replaces your own choices with the preset's values. It also clears your page caches.
+
+## Things to ask
+
+- "Check my home page with Aero. Was it served from the cache, and what did Aero change?"
+- "Compare the Aero report for my home page and my shop page."
+- "Warm my cache and tell me when it's done."
+- "Show me what would change if you turned off lazy loading. Don't save anything."
+
+The last one uses a dry run, so nothing is written.
+
+## Let it change settings
+
+<Steps>
+  <Step title="Switch the tool on">
+    Go to **WP Stratos AI → Tools** and find the Aero tools.
+  </Step>
+  <Step title="Write down where you are now">
+    Ask your AI app to list your current Aero settings, and keep the answer.
+  </Step>
+  <Step title="Change one thing at a time">
+    Then look at your site in a private window. An AI app can read a report, but it can't tell that your menu stopped opening.
+  </Step>
+</Steps>
+
+### Advanced settings always ask
+
+**Update advanced settings** can change how your whole site is served, so each change waits for your approval, even when approval is off for everything else. The one exception is an [automation key](/plugins/wp-stratos-ai/connect#api-tokens), which never waits.
+
+<Warning>
+  An AI app may suggest Guest Mode to raise a PageSpeed score. It only changes what testing tools see. Read [Guest Mode](/plugins/aero/experimental) before you say yes.
+</Warning>

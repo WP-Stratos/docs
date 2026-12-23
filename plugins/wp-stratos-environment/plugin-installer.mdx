@@ -1,42 +1,43 @@
 ---
-title: "Installing Aero and WP Postman with One Click"
+title: "Install Aero and WP Postman with One Click"
 sidebarTitle: "Plugin Installer"
-description: "How WP Stratos Environment downloads, verifies, and installs Aero and WP Postman straight from GitHub, since neither ships through the WordPress.org plugin directory."
+description: "Install or restore Aero and WP Postman from the WP Stratos dashboard banner. Learn how the download is checked and what to do when the button isn't there."
 icon: "house-plug"
 keywords: ["install aero plugin wordpress", "install wp postman plugin", "wordpress plugin installer github", "one click plugin install wordpress"]
 ---
 
-Aero and WP Postman are WP Stratos's own plugins, and neither one is listed on WordPress.org. That means **Plugins → Add New** can't find them by search, the way it would for a typical plugin. WP Stratos Environment closes that gap with a small installer built directly into the welcome banner: point, click, done. No zip files to download by hand, no FTP.
+import EnvironmentVersion from "/snippets/environment-version.mdx";
 
-## Where you'll see it
+Aero and WP Postman come with every WP Stratos site. If one of them is missing, you can install it from the [welcome banner](/plugins/wp-stratos-environment/welcome-banner). They're our own plugins and aren't on WordPress.org, so searching under **Plugins → Add New** won't find them.
 
-- In the [Performance section](/plugins/wp-stratos-environment/php-settings#performance) of the welcome banner, whenever Aero isn't installed, or is installed but not yet active.
-- In the [Mail Delivery card](/plugins/wp-stratos-environment/php-settings#mail-delivery), whenever WP Postman isn't installed or not yet active.
+<EnvironmentVersion />
 
-## What happens when you click Download
+<Badge color="blue">1.6+</Badge> The installer arrived in version 1.6.
+
+## Install a missing plugin
 
 <Steps>
-  <Step title="Resolve the release">
-    The plugin checks the package's GitHub repository for its latest tagged release and shows you the version number and exact file size before anything downloads, so you know what you're about to pull down.
+  <Step title="Open your dashboard">
+    You'll find Aero's button in the [Performance section](/plugins/wp-stratos-environment/welcome-banner#performance) and WP Postman's on the [Mail Delivery card](/plugins/wp-stratos-environment/welcome-banner#mail-delivery). If the plugin is installed but inactive, the button activates it.
   </Step>
-  <Step title="Download">
-    The archive streams into a private staging folder inside your uploads directory, one that's blocked from direct web access. A live progress bar tracks bytes as they land, so a slow connection looks like a slow bar rather than a frozen page.
+  <Step title="Click the button">
+    You'll see the version and file size before the download starts.
   </Step>
-  <Step title="Verify">
-    Once the download finishes, the plugin confirms the response was a genuine success, then checks that the file actually starts with a zip signature. That second check catches the case where a rate limit or a login wall quietly hands back an HTML page instead of a plugin archive. Only a file that passes both checks gets treated as installable.
-  </Step>
-  <Step title="Install">
-    The archive is unpacked using WordPress's own plugin installer, the exact code path **Plugins → Add New** uses for anything else. Anything on your site that hooks into a plugin install, logging, a security scanner, whatever, sees a completely normal one.
-  </Step>
-  <Step title="Activate">
-    The plugin is activated automatically.
+  <Step title="Wait for it to finish">
+    The plugin comes from its GitHub release and is activated for you. If you reload halfway through, it carries on from where it was.
   </Step>
 </Steps>
 
-## Picking up where you left off
+Aero opens its [setup wizard](/plugins/aero/setup-wizard) after a new install. WP Postman gets its key by itself, which can take a few minutes.
 
-Reload the page mid-download, or mid-install, and the button remembers what's already on disk. It offers to continue from there instead of starting the download over. A completed download stays staged for an hour and clears itself automatically after that, so there's no pile of half-finished archives building up in your uploads folder.
+## How the download is checked
 
-## When a direct install isn't available
+Environment makes sure the download succeeded and that the file really is a zip archive before WordPress unpacks it. The file waits in a private folder inside your uploads directory, where visitors can't open it, and it's removed after an hour.
 
-Some sites don't allow WordPress to write plugin files on its own, for instance when `DISALLOW_FILE_MODS` is set, or when the account you're logged in with doesn't have install permissions. When that's the case, the Download button becomes a plain link straight to the release on GitHub instead, so you or whoever manages file access on the server can grab the archive and install it the usual way, through **Plugins → Add New → Upload Plugin**.
+WordPress's own installer does the rest. Security and logging plugins see a normal plugin install.
+
+## If the button is a link instead
+
+Your site doesn't let WordPress install plugins from the dashboard. Either `DISALLOW_FILE_MODS` is set in `wp-config.php` or your account isn't allowed to install plugins.
+
+The link takes you to the release on GitHub. Download the zip, then ask someone with file access to install it, or use **Plugins → Add New → Upload Plugin** if you have that option.

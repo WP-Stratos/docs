@@ -1,0 +1,43 @@
+---
+title: "The WP Postman Mail Log Widget"
+sidebarTitle: "Mail Log Widget"
+description: "See your latest WordPress emails and 30 days of sending totals from the dashboard, find out who can see the widget, and learn how to hide it from other users."
+keywords: ["wordpress email dashboard widget", "wp postman mail log", "check outgoing email wordpress dashboard", "wordpress email delivery stats"]
+icon: "logs"
+---
+
+import EnvironmentVersion from "/snippets/environment-version.mdx";
+
+The **WP Postman Mail Log** widget puts your latest emails on the WordPress dashboard. It's there whenever WP Postman is active, and it's a quick way to check that a password reset or order email went out.
+
+<EnvironmentVersion />
+
+## What it shows
+
+Across the top you get four totals for the last 30 days: **Total**, **Sent**, **Delivered** and **Failed**. Under those are up to 15 recent emails with the status, subject, recipient and how long ago each one was sent.
+
+Click **Refresh** to update it without reloading the page.
+
+If the widget looks emptier than you expected, check these in WP Postman:
+
+- The delivery method is PHP Mail, which isn't logged
+- **Log Retention** is Off, or shorter than 30 days
+
+Several **Failed** rows together usually mean one setting is wrong. [Email Delivery](/troubleshooting/email-delivery) can help you find it. For the full error on a single email, click **Full Mail Log**.
+
+## Who can see it
+
+Everyone who can open the WordPress dashboard sees this widget, including recipients and subject lines. On a site where only your team logs in, that's normally fine.
+
+If other people have accounts, such as customers or members, hide the widget from everyone who isn't an administrator. Add this to a code snippets plugin or your child theme's `functions.php`:
+
+```php
+add_action( 'wp_dashboard_setup', function () {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        remove_meta_box( 'wps_postman_mail_log', 'dashboard', 'normal' );
+        remove_meta_box( 'wps_postman_mail_log', 'dashboard', 'side' );
+    }
+}, 999 );
+```
+
+To hide it just for yourself, untick **WP Postman Mail Log** under **Screen Options**.

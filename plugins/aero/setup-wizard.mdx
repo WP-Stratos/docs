@@ -1,0 +1,80 @@
+---
+title: "Set Up Aero and Pick an Optimization Level"
+sidebarTitle: "Setup & levels"
+description: "Walk through Aero's setup wizard, see what the Safe, Balanced and Aggressive levels change, and find out what happens on sites updated from an older version."
+keywords: ["aero setup wizard", "wordpress optimization level", "aero balanced aggressive safe", "speed up wordpress mobile", "aero 2.11 update"]
+icon: "wand-sparkles"
+tag: "2.11+"
+---
+
+import AeroVersion from "/snippets/aero-version.mdx";
+
+Aero's setup wizard looks at your site, suggests a level and sets up caching and images in one go. New installs open it after activation. On any other site, start it from **Aero → Optimization**.
+
+<AeroVersion />
+
+<Frame>
+  ![Step two of the Aero setup wizard, where you choose an optimization level](/images/aero-setup-wizard.png)
+</Frame>
+
+## The four steps
+
+<Steps>
+  <Step title="Your site">
+    Aero checks the WP Stratos caches, your theme and how much JavaScript the home page loads. It also lists plugins that do the same job as Aero. If it names one, turn off the overlapping features there before you go on. See [Plugins that clash with Aero](/plugins/aero/fix-a-broken-page#plugins-that-clash-with-aero).
+  </Step>
+  <Step title="Optimization level">
+    Balanced is the usual suggestion. If your home page loads 250 KB or more of its own JavaScript, Aero suggests Aggressive instead <Badge color="blue">2.11.1+</Badge>
+  </Step>
+  <Step title="Caching & images">
+    Four switches. **Edge Cache** and **Cache warmer** keep pages ready. **Tune Batcache** stores pages for 24 hours and adds a small block to `wp-config.php`. **Convert images to WebP & AVIF** turns on the image optimizer, and it's ticked for you, so untick it if another plugin already converts your images.
+  </Step>
+  <Step title="Review">
+    Click **Apply & optimize**. This saves everything and clears all your caches, so pick a quiet moment on a busy shop.
+  </Step>
+</Steps>
+
+After that, open **Aero → Images** and start a bulk run. The wizard doesn't convert images you've already uploaded. While you're there, turn on **Auto-optimize new uploads** so future images get converted too.
+
+<Tip>
+  You can run the wizard again at any time <Badge color="blue">2.12+</Badge>. The Optimization screen shows who last completed it and which level they chose.
+</Tip>
+
+## What each level changes
+
+Picking a level only fills in the settings. Your site stays as it is until you click **Save changes**.
+
+| Setting | Safe | Balanced | Aggressive |
+| --- | --- | --- | --- |
+| Remove unused CSS | Off | On | On |
+| Minify CSS, JavaScript and HTML | On | On | On |
+| Defer JavaScript | On | On | On |
+| Include jQuery | Off | On | On |
+| Delay JavaScript | Off | Third-party only | All scripts |
+| Main image first, lazy loading, image dimensions | On | On | On |
+| Skip rendering far-below sections <Badge color="blue">2.12+</Badge> | Off | Off | On |
+| Lightweight YouTube previews | Off | On | On |
+| Font optimization | On | On | On |
+
+Change any of these by hand and the level reads **Custom**. That's fine. It just means your mix doesn't match a preset.
+
+Levels leave your exclusion lists alone, along with Additional critical CSS, the Heartbeat and revision settings and the "If nobody interacts" timer.
+
+### Which one should I use?
+
+**Balanced** suits most sites and it's the default. Go down to **Safe** if you have an older theme, or if something broke and you need it fixed right now. **Aggressive** is for script-heavy sites with a poor mobile score, and you do need to test it.
+
+<Warning>
+  Aggressive holds back every script until the visitor scrolls, taps or moves the mouse. Before you leave it on, check your menus, sliders, forms, cookie banner and checkout in a private window, on a phone if you can.
+</Warning>
+
+## Updating from 2.10 or older
+
+Aero 2.11 brought a new optimization engine. To avoid surprises, sites that already had Aero kept their old behavior:
+
+- If you delayed JavaScript before, it's now set to **All scripts**
+- If Async CSS was on, **Remove unused CSS** is on
+- jQuery still loads normally
+- YouTube previews are off
+
+You'll see a **Run setup** invitation on the Optimization screen. Nothing switches over until you run it or change the settings yourself. **Edge Cache** also became on by default in 2.11, and sites that had turned it off keep it off.

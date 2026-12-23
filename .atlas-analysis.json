@@ -62,8 +62,8 @@
             "group": "WP Stratos Environment",
             "pages": [
               "plugins/wp-stratos-environment/overview",
-              "plugins/wp-stratos-environment/php-settings",
-              "plugins/wp-stratos-environment/server-info"
+              "plugins/wp-stratos-environment/welcome-banner",
+              "plugins/wp-stratos-environment/mail-log-widget"
             ]
           }
         ]

@@ -1,81 +1,78 @@
 ---
-title: "WP Postman: Reliable Email Delivery for Your WordPress Site"
+title: "WP Postman: Email Delivery for Your WordPress Site"
 sidebarTitle: "Overview"
-description: "WP Postman replaces WordPress's default mail system with a custom API relay for WP Stratos websites with optional SMTP delivery, ensuring your transactional emails reach the inbox every time."
+description: "WP Postman sends your WordPress email through the WP Stratos relay with a key it gets by itself. See the delivery methods and what gets logged."
 keywords: ["wordpress smtp plugin", "reliable email delivery wordpress", "wp postman email plugin", "transactional email wordpress hosting", "fix wordpress not sending email"]
 icon: "view"
 ---
 
-WordPress ships with one method for sending mail: PHP's `mail()` function, called through the `wp_mail()` wrapper every plugin and theme relies on. It works fine in a demo. It falls apart the moment a real inbox provider gets involved, because a message sent through local `mail()` carries no authentication, no reputation, and no way for Gmail or Outlook to confirm your server is who it says it is. Password resets, order receipts, and quote requests routed this way are guesswork, not delivery.
+import PostmanVersion from "/snippets/wp-postman-version.mdx";
 
-WP Postman replaces that transport. It's pre-installed and pre-activated on every WP Stratos site, and it gives you a working delivery path from the moment your site launches, plus the logging you need to prove (or disprove) that a specific message actually went out.
+WP Postman sends the emails your site creates, such as password resets, order receipts and contact form messages. It comes with every WP Stratos site and uses our own mail relay, so there's normally nothing to set up.
 
-## What it actually does
+<PostmanVersion />
 
-WP Postman doesn't add one SMTP connection. It gives you eight, and they work in two structurally different ways:
+## Is my site ready to send?
 
-<Steps>
-  <Step title="The native WP Postman relay">
-    When you select the default **WP Postman** delivery method, the plugin skips SMTP entirely. It hooks `pre_wp_mail`, builds a signed MIME message with PHPMailer locally, then hands that raw message to WP Stratos's managed delivery API over an outbound HTTPS request. No SMTP handshake, no SMTP port. This matters on hosts and networks that throttle or block outbound port 587/465/2525, since HTTPS on port 443 almost never is. It's also why this is the fastest path to get working: your site's API key is issued automatically, so mail starts flowing with no key to paste and no host or port to look up.
-  </Step>
-  <Step title="Every other delivery method">
-    SMTP.com, Brevo, Mailgun, SendGrid, Gmail, and Other SMTP all configure PHPMailer's native SMTP client through the `phpmailer_init` hook, the same mechanism most SMTP plugins use. These are real SMTP connections to real SMTP hosts, authenticated with the credentials you provide.
-  </Step>
-</Steps>
+Open **Settings → WP Postman**. You want to see three things on the **General** tab:
 
-That split is worth understanding before you touch any settings, because it changes what shows up in your [email logs](/plugins/wp-postman/email-logs) later. Messages sent through the native relay get a transaction ID and a live, queryable delivery status. Messages sent through SMTP only ever report **Sent** or **Failed**, because standard SMTP has no built-in mechanism to confirm the receiving server actually placed the message in an inbox.
+- **WP Postman** is the selected delivery method
+- The API key message says it's working
+- **Auto DKIM Signing** says **Enabled**
 
-<Note>
-  Adding a `WP_POSTMAN_API_KEY` to `wp-config.php` was deprecated in WP Postman 3.9.2. See [Manual API keys](/plugins/wp-postman/smtp-configuration#manual-api-keys-deprecated) if your site still has one.
-</Note>
+Then send yourself a message from the **Test Email** tab. If something isn't right, go to [Email Delivery](/troubleshooting/email-delivery).
 
-## The eight delivery methods, at a glance
+## Two ways to send
 
-| Method | Connection type | Best for |
-| --- | --- | --- |
-| **WP Postman** | Managed HTTPS relay | Default choice. API key issued automatically, no SMTP port dependency, gives you delivery status tracking. |
-| **PHP Mail** | Local `mail()` | Testing only. No authentication headers, weakest deliverability of any option here. |
-| **SMTP.com** | SMTP, port 2525 | Sites already running a SMTP.com relay account. |
-| **Brevo** | SMTP, port 587 | Sites already sending marketing or transactional mail through Brevo (formerly Sendinblue). |
-| **Mailgun** | SMTP, port 587 | Developer-heavy stacks already using Mailgun for other services. |
-| **SendGrid** | SMTP, port 587 | Existing SendGrid accounts, high-volume senders who want SendGrid's analytics. |
-| **Gmail** | SMTP, port 587 (configurable) | Low-volume sites, internal tools, staging environments. Not for production transactional load, see the [configuration guide](/plugins/wp-postman/smtp-configuration) for why. |
-| **Other SMTP** | SMTP, any host/port | Any provider not listed above, including Amazon SES, Postmark, or an internal mail server. |
+**The WP Postman relay** passes each email to our delivery service over HTTPS. It doesn't use an SMTP port, so blocked ports aren't a problem. You can also see whether an email was delivered.
 
-Every field on every panel, including which settings are safe to change freely versus which ones need a test send afterward, is documented on the [Delivery Method Configuration](/plugins/wp-postman/smtp-configuration) page.
+**Your own provider** connects over SMTP with a login you enter. Choose this if your company has to use a certain mail service. The log will tell you if the provider accepted the email but not whether it arrived.
 
-## What gets recorded
-
-Every send attempt, regardless of which method handled it, writes a row to a dedicated database table (`wp_wpp_mail_log`). That table tracks the recipient, sender, subject, delivery method, status, HTTP response code where applicable, error message on failure, and optionally the full message body. Nothing here depends on WordPress's own transient or debug log, so the record survives independently of `WP_DEBUG` settings and doesn't compete with anything else for log space. Retention is configurable from one day to forever, and body storage can be switched off entirely if you'd rather the database not hold copies of message content. The full breakdown of the log screen, including the difference between **Sent** and **Delivered**, is on the [Email Logs](/plugins/wp-postman/email-logs) page.
-
-## Finding your way around
-
-WP Postman adds one sub-level admin menu item with five tabs **(Settings → WP Postman)**:
-
-| Tab | What lives there |
+| Method | Good for |
 | --- | --- |
-| **General** | The delivery method picker and every provider's connection fields. |
-| **Test Email** | A minimal send form: To, Subject, Message. The fastest way to confirm a configuration change actually works. |
-| **Debug Log** | The raw request and response from the most recent API-based send attempt, useful when a support ticket needs exact detail. |
-| **Server Info** | PHP version, WordPress version, OS, the relay address, and whether your site's API key is working. |
-| **Mail Log** | The full send history described above, with a live count badge showing total logged messages. |
+| **WP Postman** | Nearly every site. It's the default on WP Stratos |
+| **PHP Mail** | Testing only. These emails often go to spam and **aren't written to the Mail Log** |
+| **SMTP.com**, **Brevo**, **Mailgun**, **SendGrid** | You already have an account there |
+| **Gmail** | A small site or an internal tool. Google limits how much you can send in a day |
+| **Other SMTP** | Any other provider, including Amazon SES and Postmark |
+
+Settings for each one are in [Delivery Methods](/plugins/wp-postman/smtp-configuration).
+
+## What works through the relay
+
+- More than one recipient, plus Cc and Bcc <Badge color="blue">3.10.3+</Badge>
+- Addresses written as `Name <email@example.com>` <Badge color="blue">3.10.3+</Badge>
+- Attachments <Badge color="blue">3.10.3+</Badge>
+- Reply-To, so replies to a contact form go to the person who filled it in
+
+If one address is invalid, WP Postman skips it and sends to the rest. Any other custom headers a plugin adds are left out.
+
+<Warning>
+  Update to 3.10.3 if you haven't yet. It fixes missing attachments and failed emails to several recipients, and it keeps Bcc addresses hidden from the other recipients.
+</Warning>
+
+### Sending limits
+
+Each site has an hourly limit on the relay <Badge color="blue">3.9.2+</Badge>. Everyday email won't get near it. If you're planning a big send, such as a newsletter, use a newsletter service or ask [Mission Control](mailto:missioncontrol@wpstratos.com) first.
+
+## The tabs
+
+| Tab | What's there |
+| --- | --- |
+| **General** | Delivery method and its settings |
+| **Test Email** | Send a test |
+| **Debug Log** | Details of the last email sent through the relay. They're kept for one hour |
+| **Server Info** | PHP and WordPress versions, the relay address and whether your key works |
+| **Mail Log** | What was sent, to whom and how it went. See [Email Logs](/plugins/wp-postman/email-logs) |
+
+Only administrators can open these.
+
+## Staging sites send real email
+
+A staging copy has your real customers in it. If a plugin there sends an order update, it goes to the actual person.
+
+To stop email on a site, deactivate WP Postman under **Plugins**. It's a managed plugin, so it switches back on with the next plugin update. Check it again after updates for as long as you need email off. [Plugin Reactivation](/troubleshooting/plugin-reactivation#stop-outgoing-email) has the steps.
 
 <Note>
-  WP Postman is a WP Stratos managed plugin. If you deactivate it, it reactivates automatically the next time it receives an update, the same behavior as Aero and WP Stratos Environment. See [Plugin Reactivation](/troubleshooting/plugin-reactivation) if that's unexpected.
+  Do you still have a `WP_POSTMAN_API_KEY` in `wp-config.php`? You can leave it there. See [Manual API keys](/plugins/wp-postman/smtp-configuration#manual-api-keys-deprecated).
 </Note>
-
-## Where to go next
-
-<CardGroup cols={2}>
-  <Card title="Delivery Method Configuration" icon="git-pull-request-create-arrow" href="/plugins/wp-postman/smtp-configuration">
-    Every field, every panel, and which settings are safe to change without testing.
-  </Card>
-
-  <Card title="Email Logs" icon="list" href="/plugins/wp-postman/email-logs">
-    Read delivery status correctly, tell a bounce apart from a misconfiguration, and manage log retention.
-  </Card>
-
-  <Card title="Email Delivery Troubleshooting" icon="mail-search" href="/troubleshooting/email-delivery">
-    Diagnose authentication errors, spam filtering, connection timeouts, and SPF/DKIM problems.
-  </Card>
-</CardGroup>

@@ -1,33 +1,34 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
+# Writing for the WP Stratos docs
 
-# Documentation project instructions
+These rules are for people and AI tools alike.
 
-## About this project
+## Products
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+- **Aero**: caching and performance
+- **WP Postman**: email
+- **WP Stratos Environment**: the platform plugin, with the dashboard banner and WP Stratos AI
+- **WP Stratos AI**: the AI connection. Always use the full name
+- **Mission Control**: support, at missioncontrol@wpstratos.com
 
-## Terminology
+## Facts
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+- Check a setting's name, default and effect in the plugin's code before you write about it
+- Use the label exactly as it appears on screen, in bold
+- Give the default for every setting, and say when someone would change it
+- Warn about anything that can't be undone, exposes data or breaks a page
+- Behavior that depends on a version gets a badge or a note with that version
 
-## Style preferences
+## Style
 
-{/* Add any project-specific style rules below */}
+- Write to the reader as "you", in plain American English
+- Use sentence case for headings inside a page
+- Don't use em dashes
+- Skip marketing words. Say what the thing does
+- Link to other pages from the root and leave out the file extension
+- Every page needs `title`, `sidebarTitle`, `description` (130 to 160 characters) and `keywords`
+- Every image needs alt text
 
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
+## Files
 
-## Content boundaries
-
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Navigation is in `docs.json`, and a renamed page needs a redirect there
+- Plugins link to some of these pages, so keep existing addresses and heading anchors working

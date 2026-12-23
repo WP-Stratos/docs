@@ -68,12 +68,14 @@
         "group": "Aero",
         "pages": [
           "plugins/aero/overview",
+          "plugins/aero/setup-wizard",
           "plugins/aero/optimization",
           "plugins/aero/images",
           "plugins/aero/caching",
           "plugins/aero/edge-cache",
           "plugins/aero/purge-schedule",
           "plugins/aero/cache-warmer",
+          "plugins/aero/fix-a-broken-page",
           "plugins/aero/debug",
           "plugins/aero/experimental"
         ],
@@ -90,12 +92,27 @@
         ]
       },
       {
+        "group": "WP Stratos AI",
+        "icon": "bot",
+        "tag": "NEW",
+        "pages": [
+          "plugins/wp-stratos-ai/overview",
+          "plugins/wp-stratos-ai/connect",
+          "plugins/wp-stratos-ai/permissions-and-tools",
+          "plugins/wp-stratos-ai/approvals-and-draft-mode",
+          "plugins/wp-stratos-ai/activity-and-undo",
+          "plugins/wp-stratos-ai/aero",
+          "plugins/wp-stratos-ai/settings",
+          "plugins/wp-stratos-ai/fix-connection-problems"
+        ]
+      },
+      {
         "group": "WP Stratos Environment",
         "pages": [
           "plugins/wp-stratos-environment/overview",
-          "plugins/wp-stratos-environment/php-settings",
-          "plugins/wp-stratos-environment/plugin-installer",
-          "plugins/wp-stratos-environment/server-info"
+          "plugins/wp-stratos-environment/welcome-banner",
+          "plugins/wp-stratos-environment/mail-log-widget",
+          "plugins/wp-stratos-environment/plugin-installer"
         ],
         "icon": "leaf"
       },
@@ -193,6 +210,16 @@
     {
       "source": "/getting-started",
       "destination": "/introduction",
+      "permanent": true
+    },
+    {
+      "source": "/plugins/wp-stratos-environment/php-settings",
+      "destination": "/plugins/wp-stratos-environment/welcome-banner",
+      "permanent": true
+    },
+    {
+      "source": "/plugins/wp-stratos-environment/server-info",
+      "destination": "/plugins/wp-stratos-environment/mail-log-widget",
       "permanent": true
     }
   ],

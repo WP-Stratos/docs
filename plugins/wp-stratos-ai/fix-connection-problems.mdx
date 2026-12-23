@@ -1,0 +1,90 @@
+---
+title: "Fix WP Stratos AI Connection Problems"
+sidebarTitle: "Fix a connection"
+description: "What to check when Claude, ChatGPT or another AI app can't connect to your WordPress site, can't sign in, is missing a tool, or gets refused by WP Stratos AI."
+keywords: ["claude can't connect to wordpress", "chatgpt mcp connection failed", "mcp 401 wordpress", "mcp 403 wordpress", "authorization header missing wordpress", "mcp tools missing"]
+icon: "life-buoy"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+Most connection problems come from an old sign-in saved in the AI app. Remove your site from the app and add it again, then start a new chat. If that doesn't do it, let Diagnostics look for you.
+
+<AiVersion />
+
+## Run Diagnostics
+
+<Steps>
+  <Step title="Open the dashboard">
+    Go to **WP Stratos AI → Dashboard** and find **Diagnostics**.
+  </Step>
+  <Step title="Click Re-run">
+    Anything that needs attention is at the top, with what to do about it.
+  </Step>
+  <Step title="Test from the internet">
+    This checks your site from outside, the way Claude.ai or ChatGPT would reach it.
+  </Step>
+</Steps>
+
+**Copy system info** gives you a summary to send to support.
+
+## What's going wrong?
+
+<AccordionGroup>
+  <Accordion title="The app can't find my site">
+    - Check that the address starts with `https://` and ends with `/wp-json/wp-stratos-ai/v1/mcp`
+    - Make sure AI access isn't paused
+    - A site on your own computer, or one behind a password, can't be reached by Claude.ai or ChatGPT
+    - If a security plugin blocks the REST API, allow `wp-stratos-ai`
+  </Accordion>
+
+  <Accordion title="Sign-in doesn't open or fails">
+    AI apps read two small files under `/.well-known/` to find your sign-in page. ChatGPT and Codex need those at the root of your domain. See [AI sign-in and /.well-known/](/troubleshooting/well-known).
+
+    Your role also has to be allowed to connect. An administrator can check that under **Settings → Roles that can connect an AI client**.
+  </Accordion>
+
+  <Accordion title="It says 401 or not authorized">
+    The token is wrong, expired or revoked, or it never reached WordPress. Some servers drop the `Authorization` header on the way in. Diagnostics tells you if that's happening, and on servers that use `.htaccess` it offers to add the rule that fixes it.
+
+    A token that says **Issued on another site** needs **Re-bind** under **Connections**.
+  </Accordion>
+
+  <Accordion title="It says 403">
+    Usually that's the IP whitelist. Claude.ai and ChatGPT connect from their own servers, so they have to be on the list or the list has to be empty. The Audit log shows the address that was refused. A firewall in front of your site can cause the same error.
+  </Accordion>
+
+  <Accordion title="It says 429 or too many requests">
+    The app went over the rate limit, which is 120 requests a minute by default. Wait a minute. For big jobs, ask it to work in smaller batches before you raise the limit.
+  </Accordion>
+
+  <Accordion title="A tool is missing">
+    1. Is it switched on under **WP Stratos AI → Tools**?
+    2. Does the connection include it? A read and write connection leaves some out
+    3. Can the WordPress user do this in wp-admin?
+    4. Have you reconnected since you changed it? Apps hold on to the old list
+  </Accordion>
+
+  <Accordion title="It says something needs approval, and nothing happens">
+    Open the approval link while you're logged in as the user the app is connected as. It runs out after 15 minutes. Once you've approved, tell the app to try again. See [Approvals](/plugins/wp-stratos-ai/approvals-and-draft-mode#what-approving-looks-like).
+  </Accordion>
+
+  <Accordion title="It can't publish">
+    Look at **Draft mode** under Settings. In Strict mode a person has to publish.
+  </Accordion>
+
+  <Accordion title="Another MCP plugin is active">
+    Two of them on one site can confuse AI apps about where to sign in. Keep WP Stratos AI and turn the other one off. If you'd rather keep the other one, [turn WP Stratos AI off](/plugins/wp-stratos-ai/overview#turn-it-off-completely).
+
+    From 1.8.2, a plugin that can't run next to WP Stratos AI is switched off for you, and you'll see a notice about it.
+  </Accordion>
+
+  <Accordion title="It stopped working after a domain change">
+    Connect the app again with the new address and re-bind any API tokens. See [Moved to a new domain?](/plugins/wp-stratos-ai/connect#moved-to-a-new-domain)
+  </Accordion>
+</AccordionGroup>
+
+## Still stuck?
+
+Email [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com) with your domain, the AI app you're using, the error and the text from **Copy system info**. Leave out API tokens. We never need them.

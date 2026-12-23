@@ -1,0 +1,105 @@
+---
+title: "WP Stratos AI: Let Claude and ChatGPT Work on Your Site"
+sidebarTitle: "Overview"
+description: "WP Stratos AI connects Claude, ChatGPT, Cursor and other AI apps to WordPress. Learn what they can do by default, how to stay in control and how to turn it off."
+keywords: ["wordpress mcp server", "connect claude to wordpress", "connect chatgpt to wordpress", "wp stratos ai", "ai agent wordpress", "disable wordpress mcp"]
+icon: "bot"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+WP Stratos AI lets an AI app you already use, such as Claude or ChatGPT, work on your WordPress site. You could ask it to draft a post, or to find images that are missing alt text. It uses the Model Context Protocol (MCP), which most AI apps support.
+
+<AiVersion />
+
+<Frame>
+  ![The Connections screen in WP Stratos AI, where you choose an AI app](/images/ai-connections.png)
+</Frame>
+
+## Before you connect anything
+
+WP Stratos AI is **on by default**, but nothing can use it until someone with an account on your site approves a connection. An AI app can only do what that person is allowed to do in WordPress.
+
+There are a few defaults you should know about:
+
+- **It can publish.** Unless you turn on Draft mode, an AI app can publish and edit live pages
+- **It can delete.** A regular read and write connection can delete posts and media, and it won't stop to ask
+- **Editors and authors can connect too.** You don't have to be an administrator
+
+<Tip>
+  For a client site or a shop, do two things first. Set **Draft mode** to **Strict**, and turn on **Require approval** for destructive tools. [Approvals and Draft mode](/plugins/wp-stratos-ai/approvals-and-draft-mode) takes you through both.
+</Tip>
+
+## Start here
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI app" icon="plug" href="/plugins/wp-stratos-ai/connect">
+    Steps for Claude, ChatGPT, Cursor and the rest.
+  </Card>
+  <Card title="Permissions & tools" icon="list-checks" href="/plugins/wp-stratos-ai/permissions-and-tools">
+    What each kind of access allows, and which tools start switched off.
+  </Card>
+  <Card title="Approvals & Draft mode" icon="shield-check" href="/plugins/wp-stratos-ai/approvals-and-draft-mode">
+    Make the AI ask first, or keep it to drafts.
+  </Card>
+  <Card title="Activity & undo" icon="history" href="/plugins/wp-stratos-ai/activity-and-undo">
+    See what changed and put it back.
+  </Card>
+  <Card title="Use it with Aero" icon="zap" href="/plugins/wp-stratos-ai/aero">
+    Ask about speed, warm the cache, convert images.
+  </Card>
+  <Card title="Fix a connection" icon="life-buoy" href="/plugins/wp-stratos-ai/fix-connection-problems">
+    For when an app won't connect or can't see a tool.
+  </Card>
+</CardGroup>
+
+## The menu
+
+| Screen | What it's for |
+| --- | --- |
+| **Dashboard** | Connect an app, pause access, run Diagnostics |
+| **Connections** | Who and what has access. Revoke it here |
+| **Tools** | Switch tools on or off and require approval |
+| **Activity** | Every request an AI app made |
+| **Change history** | Before and after for each change |
+| **Settings** | Roles, Draft mode, limits, logs |
+| **Setup wizard** | Connect your first app step by step |
+
+## Pause it
+
+Go to **WP Stratos AI → Dashboard** and click **Pause AI access**. Every AI app is refused until you click **Resume AI access**, and your connections and settings stay as they are. Use this if something looks wrong and you want time to check.
+
+To remove one app only, use **Revoke** under **Connections**.
+
+## Turn it off completely
+
+Add this line to `wp-config.php`, above the line that says "That's all, stop editing!":
+
+```php
+define( 'WP_STRATOS_AI_DISABLED', true );
+```
+
+The menu disappears and AI apps can't connect. Your settings and logs stay in the database in case you change your mind. This keeps working after plugin updates, which deactivating Environment wouldn't.
+
+## Coming from an earlier version
+
+Version 1.8.1 has a security fix for sites that were **updated** to 1.8.0. On those sites, some tools that should start switched off were left on, including tools that manage users and plugins.
+
+If your site ran 1.8.0 and someone connected an AI app:
+
+<Steps>
+  <Step title="Update WP Stratos Environment">
+    Go to 1.8.1 or later.
+  </Step>
+  <Step title="Look at the tools">
+    Open **WP Stratos AI → Tools** and click **Reset to recommended**. If you switched tools on yourself, switch them on again afterwards.
+  </Step>
+  <Step title="Read through Activity">
+    Look for user, plugin or theme changes you don't recognize. If you find any, pause AI access and contact [Mission Control](mailto:missioncontrol@wpstratos.com).
+  </Step>
+</Steps>
+
+## Where your data goes
+
+Your site sends an AI app only what that app asks for, and the company behind the app handles it under its own terms. A person with access to orders or customer records can let an AI app read them. Think about that before you connect one to a shop, and check your privacy policy covers it.

@@ -1,0 +1,163 @@
+---
+title: "Connect Claude, ChatGPT or Another AI App to WordPress"
+sidebarTitle: "Connect an AI app"
+description: "Step-by-step setup for Claude, ChatGPT, Cursor, VS Code and other MCP apps on WordPress, with API tokens for apps that can't sign in through a browser."
+keywords: ["connect claude to wordpress", "chatgpt wordpress mcp", "cursor wordpress mcp", "claude code wordpress", "wordpress mcp endpoint", "wordpress mcp api token"]
+icon: "plug"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+Connecting an AI app takes a few minutes. You add your site's address to the app, then sign in to WordPress to approve it. **WP Stratos AI → Connections** has the steps for 18 apps with your address already filled in.
+
+<AiVersion />
+
+## What you need
+
+- A WordPress account that's allowed to connect. By default that's administrators, editors and authors
+- A site on HTTPS. Browser sign-in won't work without it
+- A site the internet can reach. Claude.ai and ChatGPT can't connect to one that only runs on your computer
+
+<Tip>
+  Create a separate WordPress user for AI work, with the lowest role that does the job. You'll be able to tell its changes apart, and it can't do more than that role allows.
+</Tip>
+
+Your address looks like this. Copy yours from the **MCP URL** box.
+
+```text
+https://yourdomain.com/wp-json/wp-stratos-ai/v1/mcp
+```
+
+## Add your site
+
+<Tabs>
+  <Tab title="Claude">
+    <Steps>
+      <Step title="Open connectors">
+        In Claude, go to **Customize → Connectors**.
+      </Step>
+      <Step title="Add your site">
+        Click **+ Add**, then **Add custom connector**. Paste your MCP URL and click **Add**.
+      </Step>
+      <Step title="Approve it">
+        Sign in to WordPress, choose what Claude can do and approve.
+      </Step>
+    </Steps>
+
+    The Claude.ai button in WP Stratos AI opens this with the address filled in. Claude Desktop uses the same address.
+  </Tab>
+  <Tab title="ChatGPT">
+    <Steps>
+      <Step title="Open plugins">
+        In ChatGPT, open the **Plugins** page.
+      </Step>
+      <Step title="Add your site">
+        Click **Add**, then **Add custom MCP server**. Type a name, paste your MCP URL and choose **OAuth** for authentication.
+      </Step>
+      <Step title="Approve it">
+        Sign in to WordPress and click **Approve**.
+      </Step>
+    </Steps>
+
+    ChatGPT may show a warning, which it does for every custom server. If tools are missing, click **Refresh** in ChatGPT.
+  </Tab>
+  <Tab title="Cursor and VS Code">
+    <Steps>
+      <Step title="Choose the app">
+        Go to **WP Stratos AI → Connections** and pick **Cursor** or **GitHub Copilot (VS Code)**.
+      </Step>
+      <Step title="Click the button">
+        The app opens with your site filled in. Confirm it.
+      </Step>
+      <Step title="Approve it">
+        Sign in to WordPress in the browser window that opens.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Claude Code">
+    <Steps>
+      <Step title="Copy the command">
+        Pick **Claude Code** under **WP Stratos AI → Connections** and copy the command.
+      </Step>
+      <Step title="Run it">
+        Paste it into your terminal.
+      </Step>
+      <Step title="Approve it">
+        Sign in through the browser. If your site isn't on HTTPS, use an API token.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Other apps">
+    Codex CLI, OpenCode, Windsurf, Zed, Cline and others have their own steps under **Show all clients**. For anything else, choose **Any MCP client**.
+
+    Most apps only need the MCP URL. They find the sign-in page from there.
+  </Tab>
+</Tabs>
+
+AI apps move their menus around now and then. If a button isn't where we say it is, the steps in WP Stratos AI may be newer.
+
+## Check that it works
+
+Click **I've done this** and paste the test prompt into your AI app. The card changes to connected as soon as your site hears from it.
+
+After that, try something small:
+
+- "List my 10 most recent posts and suggest which ones are worth updating."
+- "Summarise the unapproved comments and tell me which look like spam."
+- "Draft a blog post about our opening hours, save it as a draft, and give me the edit link."
+
+## API tokens
+
+Use a token for an app that can't sign in through a browser, or for a script. Only administrators can create them here.
+
+<Steps>
+  <Step title="Create the token">
+    Go to **WP Stratos AI → Connections → API tokens** and click **Create token**.
+  </Step>
+  <Step title="Name it and choose a user">
+    Everything the token does runs with that user's permissions.
+  </Step>
+  <Step title="Pick the access and an end date">
+    Start with **Read-only** if you're not sure. [Permissions & tools](/plugins/wp-stratos-ai/permissions-and-tools) explains the choices.
+  </Step>
+  <Step title="Copy it now">
+    You won't see it again. If you lose it, make a new one.
+  </Step>
+</Steps>
+
+The app sends the token as a header:
+
+```http
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+The setup wizard can make a token for you as well. That one can read and write content and it expires after 30 days.
+
+<Warning>
+  A token works like a password. Keep it out of shared documents and code repositories, and revoke it when you stop using it. Some apps ask you to put it in the address itself. Avoid that if you can, since addresses are saved in server logs and browser history.
+</Warning>
+
+<Danger>
+  An **Automation key** never stops for approval, even for tools you've set to require it. Only use one for a script that runs with nobody watching, and give it as few tools as possible.
+</Danger>
+
+### Let your team make their own
+
+**Self-service API keys and connections** under **Settings** lets people create and revoke their own keys from their WordPress profile. It's off by default. If you turn it off later, the keys people already made keep working until you revoke them.
+
+## Change or remove access
+
+| You want to | Do this under Connections |
+| --- | --- |
+| Remove one person's access | **Active grants → Revoke** |
+| Remove an app for everyone | **Registered clients → Revoke** |
+| Give an app less access | **Active grants → Edit scope** |
+| Give an app more access | Connect it again and approve the new access |
+| Cancel a token | **API tokens → Revoke** |
+
+When everyone's connected, you can turn off **Enable dynamic client registration** under **Token lifetimes and client registration**. Nobody can add a new app after that, and the ones you have keep working.
+
+## Moved to a new domain?
+
+API tokens belong to the address they were made on. After a domain change, or on a staging copy, they show **Issued on another site** and stop working. Click **Re-bind** for the ones you still want. Apps that signed in through the browser need to be connected again with the new address.

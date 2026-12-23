@@ -1,45 +1,60 @@
 ---
-title: "WP Stratos Environment: Platform Identification and the Managed Dashboard"
+title: "WP Stratos Environment: What It Does on Your Site"
 sidebarTitle: "Overview"
-description: "WP Stratos Environment identifies your site as WP Stratos-hosted, adds a live performance and mail dashboard to wp-admin, and installs Aero and WP Postman with one click."
-keywords: ["wp stratos environment plugin", "wordpress managed plugins", "wordpress hosting platform identification", "wordpress performance dashboard plugin"]
+description: "WP Stratos Environment adds the dashboard banner and WP Stratos AI, keeps your mail key current and marks your site as hosted on WP Stratos. Here's how it fits."
+keywords: ["wp stratos environment plugin", "wordpress managed plugins", "wordpress hosting platform identification", "wordpress performance dashboard plugin", "wp stratos ai plugin"]
 icon: "scan-eye"
 ---
 
-<Frame>
-  ![WP Stratos Environment Welcome Banner](/images/WP-Stratos-Environment-welcome-banner.png "WP Stratos Environment Welcome Banner")
-</Frame>
+import EnvironmentVersion from "/snippets/environment-version.mdx";
 
-WP Stratos Environment ships pre-installed and pre-activated on every WP Stratos site. It's the plugin doing the quiet, structural work behind the scenes: marking your site as WP Stratos-hosted, pulling live status from Aero and WP Postman into one dashboard view, and handling the install for both of those plugins when the initial auto-install fails. New plugin releases will install & upgrade all managed plugins regardless of WP Stratos Environment.
+WP Stratos Environment connects your WordPress site to our platform. It's already installed and active on every WP Stratos site. Most of what it does happens in the background, and the parts you'll see are the banner on your dashboard and the **WP Stratos AI** menu.
 
-## What it does
+<EnvironmentVersion />
+
+## What's in it
 
 <CardGroup cols={2}>
-  <Card title="Platform Headers" icon="server">
-    Adds identifying HTTP response headers to every frontend, admin, and REST request, so WP Stratos infrastructure, and support, can recognize your site as WP Stratos-hosted the moment they look at it.
+  <Card title="WP Stratos AI" icon="bot" href="/plugins/wp-stratos-ai/overview">
+    Lets Claude, ChatGPT and other AI apps work on your site, with your WordPress permissions. Added in 1.8.0.
   </Card>
-
-  <Card title="Welcome Banner" icon="house" href="/plugins/wp-stratos-environment/php-settings">
-    A live dashboard banner covering Aero's caching and optimization state, WP Postman's mail delivery health, and one-click actions for both, right where you land after logging in.
+  <Card title="Welcome banner" icon="house" href="/plugins/wp-stratos-environment/welcome-banner">
+    Shows how your caches and email are doing when you log in.
   </Card>
-
-  <Card title="One-Click Plugin Install" icon="cloud-arrow-down" href="/plugins/wp-stratos-environment/plugin-installer">
-    Downloads and installs Aero and WP Postman straight from their GitHub releases, with a live progress bar.
+  <Card title="Mail Log widget" icon="logs" href="/plugins/wp-stratos-environment/mail-log-widget">
+    Your most recent emails, on the WordPress dashboard.
   </Card>
-
-  <Card title="Mail Log Widget" icon="envelope" href="/plugins/wp-stratos-environment/server-info">
-    A WP Postman mail log widget on your main Dashboard screen with 30-day send stats and your most recent outgoing messages.
+  <Card title="Plugin installer" icon="cloud-download" href="/plugins/wp-stratos-environment/plugin-installer">
+    Installs Aero or WP Postman if one of them is missing.
   </Card>
 </CardGroup>
 
-## Identifying your site
+It has two background jobs as well:
 
-Every response, whether it's a page load, an admin screen, or a REST API call, carries two headers: `Platform: WP Stratos` and `X-Powered-By: WP Stratos Managed Cloud`. That's how WP Stratos support and internal tooling confirm a site belongs to the platform without asking you first. See [Detecting WP Stratos](/troubleshooting/detect-wp-stratos-hosting) for how to check these yourself, and what to look at if a proxy or CDN is stripping them. Open your browser's developer console while inside wp-admin for a little easter egg lol. Don't worry, it's only visible in `/wp-admin` pages and doesn't add any load time.
+- **Your mail key.** It gets the API key WP Postman uses and checks it once a day <Badge color="blue">1.7+</Badge>
+- **Platform headers.** Every response from your site says it's hosted on WP Stratos, which helps support find it. [Detecting WP Stratos](/troubleshooting/detect-wp-stratos-hosting) shows you how to see them
+
+Open your browser's console anywhere in wp-admin and you'll find a little easter egg too.
+
+## Where to find things
+
+| Looking for | Go to |
+| --- | --- |
+| The banner and the mail widget | **Dashboard** |
+| AI settings, connections and history | **WP Stratos AI** in the sidebar <Badge color="blue">1.8+</Badge> |
+| PHP version and server settings | The Cloud Panel's [Developer Settings](/cloud-panel/developer-settings) |
+
+## What keeps running without it
+
+Environment installs two small must-use plugins. They're in `wp-content/mu-plugins` and you'll see them under **Plugins → Must-Use**.
+
+| File | Its job |
+| --- | --- |
+| `wp-stratos-mail.php` <Badge color="blue">1.7+</Badge> | Hands your API key to WP Postman, so email still goes out if Environment is off |
+| `wp-stratos-brand.php` <Badge color="blue">1.8+</Badge> | Sends the platform headers |
+
+If you deactivate Environment, the banner, the widget and WP Stratos AI go away until it's active again. That happens at the next plugin update, since it's a managed plugin. To switch off only the AI part, [follow these steps](/plugins/wp-stratos-ai/overview#turn-it-off-completely).
 
 <Note>
-  WP Stratos Environment is pre-installed on every site and reactivates automatically if it's ever switched off, since the headers, dashboard, and [Aero Caching](/plugins/aero/overview) depend on it running. See [Plugin Reactivation](/troubleshooting/plugin-reactivation) if that catches you off guard.
+  Environment needs WordPress 6.2 and PHP 7.4 or later.
 </Note>
-
-## Accessing WP Stratos Environment
-
-There's no separate settings screen to hunt for. Log in to wp-admin and the welcome banner is already on your Dashboard. The mail log widget sits below it, among your other dashboard widgets.

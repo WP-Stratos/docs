@@ -1,85 +1,95 @@
 ---
-title: "Resolve Aero Caching Problems on WP Stratos Hosting"
+title: "Fix Cache Problems on WP Stratos"
 sidebarTitle: "Cache Issues"
-description: "Fix stale content, cached WooCommerce pages, and CSS/JS update delays caused by Aero on WP Stratos, with step-by-step purge and exclusion instructions."
+description: "Changes not showing, CSS that won't update, or a page that shouldn't be cached? Find the right button in Aero and check which cache holds the old version."
 keywords: ["wordpress stale cache fix", "woocommerce cache issue fix", "css js not updating wordpress cache", "purge wordpress cache issue"]
+icon: "database-zap"
 ---
 
-Caching is one of the most impactful performance improvements available to a WordPress site, it reduces server load and delivers pages to visitors in a fraction of the time. However, because cached pages are stored snapshots of your content, changes you make in WordPress aren't always immediately visible to visitors or even to yourself. This page covers the most common Aero caching problems and walks you through the fastest way to resolve each one.
+import AeroVersion from "/snippets/aero-version.mdx";
+
+Your site keeps ready-made copies of its pages so they load fast. Now and then you'll see an old copy after making a change. Flushing the caches usually sorts it out, and the rest of this page is for when it doesn't.
+
+<AeroVersion />
 
 <Tip>
-  None of these steps help if the domain isn't serving a WordPress page in the first place, a non-WP placeholder or a full-site redirect almost always stops caching \+ other functionality from running at all. See [Known Issues](/troubleshooting/known-issues) if that sounds like your setup.
+  If your domain shows a page that isn't WordPress, or redirects somewhere else, start with [Known Issues](/troubleshooting/known-issues).
 </Tip>
 
-## My Site Changes Aren't Showing
-
-This is the most frequent cache-related report and is almost always resolved by purging the cache and performing a hard browser refresh.
+## My changes aren't showing
 
 <Steps>
-  <Step title="Purge cache from the admin bar">
-    While logged in to WordPress, look for the **Aero** menu in the top admin bar. Click **Purge Cache**. This is the quickest way to clear cached pages for the entire site and is sufficient for most content updates.
+  <Step title="Flush everything">
+    In the admin bar, open **Aero Cache Control** and click **Flush All Caches**. The same button is under **Aero → Cache**.
   </Step>
-  <Step title="Purge all cache from the Aero dashboard">
-    If the admin bar purge doesn't resolve the issue, go to **Aero → Cache → Purge All Cache** inside the WordPress dashboard. This clears all cached assets including any object or fragment caches that the admin bar shortcut may not cover.
+  <Step title="Look in a private window">
+    You're logged in, so you may not be seeing what visitors see.
   </Step>
-  <Step title="Hard-refresh your browser">
-    Your browser may still be serving a locally cached copy of the page even after the server cache is cleared. Force a fresh download by pressing **Ctrl \+ Shift \+ R** on Windows/Linux or **Cmd \+ Shift \+ R** on macOS.
-  </Step>
-  <Step title="Check in an incognito window">
-    Open an **incognito or private browsing window** and navigate to your site. Incognito sessions don't use your browser's regular cache, so this confirms whether the issue is on the server side or isolated to your browser profile.
+  <Step title="Reload without your browser's cache">
+    Press **Ctrl + Shift + R** on Windows or Linux, or **Cmd + Shift + R** on a Mac.
   </Step>
 </Steps>
 
-## Logged-In Users See Cached Pages
+**Does it happen after every edit?** Turn on **Targeted flush on page/post edit** under **Aero → Cache**. It's off by default. The other [flush triggers](/plugins/aero/caching#automated-flush-triggers) are worth a look too.
 
-<Note>
-  By design, Aero **bypasses the page cache for all logged-in users**. If you are logged in to WordPress and see stale content, the page cache is not responsible. The content you're viewing is being served fresh from the server on every request.
+### Still old?
 
-  If logged-in users are still seeing outdated content, investigate other caching layers: a **CDN cache** in front of your site, or a **browser cache** that hasn't been invalidated. If you've enabled the Cloudflare proxy on your domain, purge its cache from the [Edge Cache & Cloudflare](/cloud-panel/edge-cache-and-cloudflare) settings in the Cloud Panel. Browser cache will clear automatically when the browser's cached copy expires, or immediately after a hard-refresh.
-</Note>
+- **Do you use Cloudflare's proxy?** Purge the cache there as well. See [Edge Cache & Cloudflare](/cloud-panel/edge-cache-and-cloudflare)
+- **Did another system change the content?** If it writes straight to the database, WordPress doesn't know. Set up a [scheduled flush](/plugins/aero/purge-schedule#scheduled-cache-clearing)
+- **Did you change the purge order?** Put it back to Aero Cache, then Batcache, then Edge Cache
 
-## Specific Pages Shouldn't Be Cached
+## I'm logged in and see old content
 
-Some pages, such as personalised landing pages, search results, or pages with real-time data, should be excluded from caching entirely to ensure visitors always see fresh content.
+Logged-in users don't get cached pages, so the page cache isn't the reason. It could be your browser, the object cache or a plugin with its own cache. Try **Flush Object Cache** under **Aero → Cache**, then look at the settings of the plugin that shows the content.
+
+## A page shouldn't be cached
 
 <Steps>
-  <Step title="Open Aero Cache Exclusions">
-    Go to **Aero → Cache → Exclusions** in your WordPress admin. For a full reference of all available exclusion options, see the [Aero Caching documentation](/plugins/aero/caching).
+  <Step title="Copy the page's address">
+    Leave out the domain and keep the slash at the end, like `/live-results/`.
   </Step>
-  <Step title="Add the URL or URL pattern to exclude">
-    Enter the page URL or a URL pattern (such as `/live-results/` to match all pages under that path). Aero supports both exact URLs and wildcard patterns.
+  <Step title="Add it to Aero">
+    Go to **Aero → Cache** and paste it into **Exclude Pages from Batcache & Edge Cache**. Separate addresses with commas.
   </Step>
-  <Step title="Save and purge">
-    Save your exclusion rules, then purge the full cache to ensure the previously cached version of that page is removed immediately.
+  <Step title="Save, then flush all caches">
+    This gets rid of the copy that was already stored.
   </Step>
 </Steps>
 
-## WooCommerce / Cart Pages Are Cached
+Every page needs its own entry. `/live-results/` doesn't cover `/live-results/today/`, and wildcards don't work.
+
+## WooCommerce carts and accounts
+
+The standard cart, checkout and account pages are kept out of the cache for you. Add your own addresses if you:
+
+- Renamed any of those pages
+- Use a one-page checkout, or a cart in another language
+- Have a plugin with its own customer area
 
 <Warning>
-  Cart, checkout, and account pages must **never** be served from cache. Caching these pages causes critical problems: visitors see each other's cart contents, orders fail to process correctly, and login states bleed between sessions.
-
-  Aero automatically excludes the standard WooCommerce pages (`/cart`, `/checkout`, `/my-account`) when it detects WooCommerce is active. However, if you have customised these URLs, created additional account pages, or installed a WooCommerce extension that adds new transactional pages, those custom URLs may not be excluded automatically.
-
-  Verify your exclusion rules under **Aero → Cache → Exclusions** and confirm that `/cart`, `/checkout`, and `/my-account` (and any custom equivalents) are present. Add any missing URLs before your store receives live traffic.
+  If a customer sees someone else's cart or details, exclude that page and flush all caches right away. Then contact [Mission Control](mailto:missioncontrol@wpstratos.com).
 </Warning>
 
-## CSS/JS Changes Not Reflecting
+To check a page, open it in two different browsers and add a different product in each. The carts should stay separate.
 
-When Aero's minification and asset optimisation features are enabled, CSS and JavaScript files are combined and stored as separate minified copies. Purging the page cache alone does not remove these minified files, you need to clear them separately.
+## CSS or JavaScript changes aren't showing
+
+Aero serves its own smaller copies of these files.
 
 <Steps>
-  <Step title="Purge the page cache">
-    Start with a full cache purge via **Aero → Cache → Purge All Cache**, or use the admin bar shortcut.
+  <Step title="Clear the file cache">
+    Go to **Aero → Optimization** and click **Clear file cache** at the bottom.
   </Step>
-  <Step title="Clear the minified file cache">
-    If your CSS or JS changes still aren't showing after a page cache purge, go to **Aero → Optimization → Clear Minified Files**. This forces Aero to regenerate all combined and minified asset files on the next page load.
+  <Step title="Flush all caches">
+    The stored pages still point to the old files.
   </Step>
-  <Step title="Verify with a hard-refresh">
-    Press **Ctrl \+ Shift \+ R** (Windows/Linux) or **Cmd \+ Shift \+ R** (macOS) to bypass your browser's locally cached copies of the stylesheet and script files.
+  <Step title="Reload without your browser's cache">
+    See the shortcut above.
   </Step>
 </Steps>
 
+If the page looks broken, go to [Fix a broken page](/plugins/aero/fix-a-broken-page).
+
 <Tip>
-  Make theme and plugin changes on your **staging environment** first. Staging has its own completely separate cache that won't affect live visitors, so you can verify your changes look correct, including cache behaviour, before pushing to production. See [Staging](/cloud-panel/staging) for how to create one.
+  Try design changes on [staging](/cloud-panel/staging) first. It has its own cache, so nothing you flush there affects your visitors.
 </Tip>

@@ -1,51 +1,63 @@
 ---
 title: "Aero Edge Cache: CDN Purging and Defensive Mode"
 sidebarTitle: "Edge Cache"
-description: "How Aero's Edge Cache screen controls WP Stratos's CDN layer, including enable/disable/purge controls and Defensive Mode for traffic spikes or attacks."
-keywords: ["edge caching cdn wordpress", "defensive mode traffic spike", "cdn purge wordpress", "wordpress ddos protection", "crawl budget page speed"]
+description: "Purge or disable the WP Stratos Edge Cache from WordPress, know what each choice costs, and use Defensive Mode to protect your site during a spike or attack."
+keywords: ["edge caching cdn wordpress", "defensive mode traffic spike", "cdn purge wordpress", "wordpress ddos protection", "x-ac header"]
 icon: "cloud-lightning"
 ---
 
+import AeroVersion from "/snippets/aero-version.mdx";
+
+Edge Cache keeps copies of your pages on servers around the world, so each visitor gets one from nearby. You manage it under **Aero → Edge Cache**. It's on by default <Badge color="blue">2.11+</Badge> and most sites never need to touch it.
+
+<AeroVersion />
+
 <Frame>
-  ![Aero Edge Cache V2 10 1](/images/Aero-Edge-Cache-v2-10-1.png "Aero Edge Cache V2 10 1")
+  ![The Edge Cache screen in Aero](/images/Aero-Edge-Cache-v2-10-1.png)
 </Frame>
 
-The Edge Cache screen (**Aero → Edge Cache**) controls WP Stratos's global edge network, the layer that sits in front of [Batcache](/plugins/aero/caching) and serves cached pages from a server physically close to each visitor. This is separate infrastructure from Batcache, which is why it gets its own screen and its own purge step in the [sequential flush order](/plugins/aero/purge-schedule).
-
 <Note>
-  This screen only does something if the Edge Cache module built into WP Stratos hosting is active on your site. If it isn't, the controls are visible but disabled. This is expected on non-WP Stratos hosting and isn't something to troubleshoot.
+  The controls only work on WP Stratos hosting. Anywhere else you'll see them greyed out.
 </Note>
 
 ## Enable, purge, disable
 
-| Action | Effect | Notes |
+| Button | What it does | Before you click |
 | --- | --- | --- |
-| **Enable Edge Cache** | Turns on edge serving for the site | Safe to leave on permanently. This is the state you want for production traffic. |
-| **Purge Edge Cache** | Clears every cached copy across all edge nodes | If Edge Cache is currently disabled, purging auto-enables it first. |
-| **Disable Edge Cache** | Stops serving from the edge; requests fall through to Batcache | Situational. Mainly useful for debugging: if you suspect the edge layer is serving something stale or wrong and want to isolate whether Batcache alone reproduces the issue. |
+| **Enable Edge Cache** | Serves your pages from the edge | This is what you want on a live site |
+| **Purge Edge Cache** | Deletes every edge copy | If Edge Cache was disabled, this turns it back on |
+| **Disable Edge Cache** | Sends every request to your own server | Visitors far away wait longer and your server works harder |
 
-The status row shows your current state plus the timestamp of the last purge, which is worth checking before you assume a content change didn't take, since an old Edge copy is a common cause of "I updated it but it still looks old" reports days after a deploy. The [Debug](/plugins/aero/debug) report includes this same status if you need it in a support ticket.
+Disabling is useful when you're tracking down an old page and want to know which cache it comes from. If all you want is fresh content, purge instead.
+
+<Note>
+  Edge Cache doesn't stay off after a flush. **Purge Edge Cache**, **Flush All Caches** and saving on the Optimization screen all switch it on again. If you're testing without it, make your changes first and disable it last.
+</Note>
+
+For changes to a page or design, use [Flush All Caches](/plugins/aero/caching#clear-the-cache-by-hand). Purging only the edge can bring back an old copy from Batcache.
 
 ## Defensive Mode
 
-Defensive Mode is a deliberate, temporary trade: it tells the edge to serve aggressively cached pages for a set duration, shielding your PHP workers and database from a traffic spike or an active attack, at the cost of freshness. Real visitors get a cached page even in situations that would normally force a fresh render, like a logged-out shopping cart count or a comment count that lags by a few minutes.
+Defensive Mode tells the edge to serve cached pages much more aggressively for a set time. It takes the load off your server during an attack or a sudden rush of visitors.
 
 <Steps>
-  <Step title="Recognize when you need it">
-    Sudden traffic spikes (a viral post, a product launch, a press mention) or signs of an active bot/DDoS pattern are the right triggers. This is not a setting to leave on by default.
+  <Step title="Choose a duration">
+    You can pick 30 or 45 minutes, 1 to 23 hours, or 1 to 7 days. Start short.
   </Step>
-  <Step title="Pick a duration">
-    Choose from the duration dropdown and click **Enable Defensive Mode**. Shorter durations are safer since freshness returns sooner; only reach for the longest option if the spike is genuinely sustained.
+  <Step title="Click Enable Defensive Mode">
+    The screen shows when it will end.
   </Step>
-  <Step title="Monitor and disable when it's over">
-    The status row shows the exact expiry time. You can click **Disable Defensive Mode** manually the moment traffic normalizes, rather than waiting out the full duration.
+  <Step title="Turn it off when things calm down">
+    You don't have to wait for the timer.
   </Step>
 </Steps>
 
 <Warning>
-  Defensive Mode trades content freshness for server survival. It's the right call when the alternative is your site going down entirely, but it's not a setting to reach for casually, and it's not a substitute for fixing an underlying performance problem that keeps recurring. If you find yourself enabling it weekly, that's a signal to look at your actual server resources or a bot-mitigation layer, not to leave Defensive Mode permanently on.
+  Visitors may see older content while it's on. Prices, stock and comment counts can lag behind, so shops should keep it as short as possible.
 </Warning>
 
-## Why edge caching matters for Core Web Vitals and crawl efficiency
+If you need it every week, something else is wrong. Contact [Mission Control](mailto:missioncontrol@wpstratos.com) and we'll look at the traffic with you.
 
-Edge delivery mostly moves the needle on TTFB and, by extension, LCP, since the browser gets bytes faster the closer the serving node is to the requester. It also matters for crawlers: Googlebot and other crawlers fetch pages from wherever they're routed, and a consistently fast, consistently available response is part of what Google's own [technical SEO guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) means by "meet the Search technical requirements." A site that's slow or intermittently down under load doesn't just hurt visitors, it can affect how much of your site gets crawled and indexed in a given crawl budget. Keeping Edge Cache warm (see [Cache Warmer](/plugins/aero/cache-warmer)) is as much a crawlability decision as a UX one.
+## Using Cloudflare as well?
+
+A second CDN in front of WP Stratos gives you two caches that don't know about each other. See [Edge Cache & Cloudflare](/cloud-panel/edge-cache-and-cloudflare) before you turn on the Cloudflare proxy.

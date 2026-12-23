@@ -1,0 +1,94 @@
+---
+title: "Fix a Page That Looks Broken with Aero"
+sidebarTitle: "Fix a broken page"
+description: "Load any page without Aero, work out which setting causes the problem, and exclude just that script or stylesheet. Includes pages Aero skips and plugin clashes."
+keywords: ["aero broke my site", "aero-off", "disable aero for one page", "wordpress menu not working after optimization", "caching plugin conflict wordpress", "jquery is not defined"]
+icon: "wrench"
+---
+
+import AeroVersion from "/snippets/aero-version.mdx";
+
+If a menu stopped opening or a page lost its styling, you can usually fix it by excluding one file in Aero. You don't need to turn the plugin off. Start by checking whether Aero is involved at all.
+
+<AeroVersion />
+
+## Find the cause
+
+<Steps>
+  <Step title="Load the page without Aero">
+    Add `?aero-off=1` to the address, like `https://yourdomain.com/contact/?aero-off=1` <Badge color="blue">2.11+</Badge>
+
+    If the page is still broken, Aero isn't the cause.
+  </Step>
+  <Step title="Use a private window">
+    Aero doesn't optimize pages for logged-in users. You need to be logged out to see what visitors see.
+  </Step>
+  <Step title="Need it working right now? Switch to Safe">
+    Go to **Aero → Optimization**, pick **Safe** and save. If that fixes it, the cause is one of the settings Safe turns off.
+  </Step>
+  <Step title="Turn settings back on one by one">
+    Save after each one and look at the page again. The table below tells you where to start.
+  </Step>
+</Steps>
+
+## What to try first
+
+| What you see | Likely setting | Fix |
+| --- | --- | --- |
+| Part of the page has no styling | Remove unused CSS | Add its class to **Always keep (safelist)** |
+| A popup or menu looks wrong when it opens | Remove unused CSS | Same as above |
+| Something needs a click or scroll before it works | Delay JavaScript | Add the script to **Never delay** |
+| "jQuery is not defined" in the console | Include jQuery | Turn it off |
+| A slider or gallery is empty | Delay or defer JavaScript | Add the slider's script to **Never delay**, then **Never defer** |
+| Chat or analytics is missing | Delay JavaScript | Set a 5-second timer, or use **Never delay** |
+| The logo or top image loads late | Lazy-load images | Raise **Load the first images immediately** |
+| A YouTube video won't autoplay | Lightweight YouTube previews | Turn it off |
+| The page jumps while scrolling | Skip rendering far-below sections | Turn it off |
+
+To find the name of a script or stylesheet, open the browser's developer tools and look at the **Network** tab. Part of the file name is enough.
+
+If you changed a file and still see the old version, click **Clear file cache** at the bottom of the Optimization screen.
+
+## Pages Aero never touches
+
+Aero skips optimization for:
+
+- Logged-in users
+- The Customizer and page builder previews for Elementor, Beaver Builder, Divi, Bricks and Oxygen
+- Feeds, embeds, REST requests and AMP pages
+- Form submissions and other requests that aren't a normal page view
+- Any page opened with `?aero-off=1`
+
+So if Aero doesn't seem to do anything, check that you're logged out first.
+
+## Plugins that clash with Aero
+
+Two plugins that rewrite the same CSS or JavaScript will get in each other's way. The wizard checks for WP Rocket, Autoptimize, LiteSpeed Cache, W3 Total Cache, WP Fastest Cache, FlyingPress, Perfmatters, NitroPack and Jetpack Boost.
+
+If you want to keep one of them, turn off its minify, defer, delay and unused CSS features. Its page caching should be off as well, because WP Stratos already does that. Features that unload a plugin's files on certain pages can stay on.
+
+Image optimizers clash in the same way. Aero shows a notice when it finds another one.
+
+## For developers
+
+Turn optimization off for some pages from your own code:
+
+```php
+add_filter( 'aero_skip_optimization', function ( $skip ) {
+    return $skip || is_page( 'booking' );
+} );
+```
+
+Or define `DONOTOPTIMIZE` as `true` before the page renders. This turns off optimization only, so the page can still be cached. To keep it out of the cache, use [page exclusions](/plugins/aero/caching#exclude-pages-from-batcache-and-edge-cache).
+
+| Filter | Default | What it changes |
+| --- | --- | --- |
+| `aero_skip_optimization` | `false` | Return `true` to leave a page alone |
+| `aero_process_logged_in` | `false` | Return `true` to optimize pages for logged-in users as well |
+| `aero_delay_third_party_signatures` | List | The scripts that count as third-party |
+| `aero_measure_writes_per_hour` | `300` | How many visit reports Aero accepts in an hour |
+| `aero_rucss_max_bytes` | 450 KB | If a page uses more CSS than this, Aero leaves its stylesheets as they are |
+| `aero_setup_heavy_js_kb` | `250` | When the wizard suggests Aggressive |
+| `aero_cm_comment_purge_urls` | List | Which pages get flushed when a comment is removed |
+
+Still stuck? Copy the [Debug report](/plugins/aero/debug) and send it to [Mission Control](mailto:missioncontrol@wpstratos.com) with the address of the page.
