@@ -1,0 +1,76 @@
+---
+title: "See and Undo AI Changes on Your WordPress Site"
+sidebarTitle: "Activity & undo"
+description: "Find out which AI app changed your WordPress site and what it did, put the old version back, and learn what WP Stratos AI doesn't record and can't restore."
+keywords: ["wordpress ai audit log", "undo ai changes wordpress", "wordpress ai change history", "restore wordpress content ai", "mcp audit log"]
+icon: "history"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+WP Stratos AI keeps two records. The **Audit log** lists every request an AI app made, and **Change history** shows what was different afterwards. Both are on by default and keep 30 days.
+
+<AiVersion />
+
+## Find out what happened
+
+| Question | Where to look |
+| --- | --- |
+| Did an AI app do this? | **WP Stratos AI → Activity**, filtered by time |
+| Which app, and whose account? | The client and user on that row |
+| What did it say before? | **WP Stratos AI → Change history** |
+| Why was a request refused? | The result in the Audit log |
+
+Changes that you or your team make in wp-admin aren't in here. If you don't see a change, a person or another plugin probably made it.
+
+## Put something back
+
+<Steps>
+  <Step title="Pause AI access if it's still going">
+    The button is on the WP Stratos AI dashboard.
+  </Step>
+  <Step title="Find the change">
+    Open **Change history** and look at the before and after.
+  </Step>
+  <Step title="Restore it">
+    For a post or page, open the linked revision and restore it from there. For other content, ask your AI app to put back the earlier value from Change history. The app needs access to the history tools for that, which a regular read and write connection doesn't have.
+  </Step>
+  <Step title="Check the page">
+    Clear the cache if you still see the old version.
+  </Step>
+</Steps>
+
+If a lot went wrong at once, restoring a [backup](/cloud-panel/backups) may be quicker. Your database is backed up every hour.
+
+## What can't be restored
+
+- Emails that were already sent
+- Changes at an outside service, such as a newsletter provider
+- Files on the server
+- Data a plugin keeps in its own tables
+
+<Warning>
+  WooCommerce products don't have revisions. If an AI app rewrites a product description, the old text isn't saved here and you'd need a backup to get it back. Before a big rewrite of your products, make a manual backup and try it on a few first.
+</Warning>
+
+## What isn't recorded
+
+- Work that carries on in the background after the request has finished
+- Temporary data and scheduled task details
+- Passwords, keys and tokens, which appear as `[REDACTED]`
+- Customer names, street addresses, emails and phone numbers on WooCommerce orders
+
+If one command changes thousands of rows, you'll get a single entry with one example.
+
+The full list is on the settings screen, under **What is not recorded here**.
+
+## Keep it longer
+
+You can change both times under **Settings → Logging & history**. Go longer on client sites, where someone may ask about a change two months later. The Audit log goes up to a year.
+
+<Note>
+  With Change history off, there's nothing to look back at if an AI app makes a mistake. Leave it on.
+</Note>
+
+If a plugin writes straight to its own database tables, **Capture raw database writes** in **Advanced capture settings** will record that too. It's off by default because it takes up more space, and those entries are kept for 7 days.

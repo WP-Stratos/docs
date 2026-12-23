@@ -1,114 +1,122 @@
 ---
-title: "Diagnose and Fix Email Delivery Problems in WP Postman"
+title: "Fix WordPress Email Delivery Problems in WP Postman"
 sidebarTitle: "Email Delivery"
-description: "Troubleshoot common WP Postman email delivery failures including authentication errors, spam filtering, connection timeouts, and SPF/DKIM configuration."
-keywords: ["fix wordpress email not sending", "smtp authentication error wordpress", "spf dkim setup wordpress email", "email going to spam wordpress"]
+description: "Find out why a WordPress email didn't send or landed in spam. Covers WP Postman API key messages, the _mb DNS record, sending limits and SMTP login errors."
+keywords: ["fix wordpress email not sending", "smtp authentication error wordpress", "spf dkim setup wordpress email", "email going to spam wordpress", "wp postman api key rejected"]
 icon: "mail-search"
 ---
 
-Email delivery failures in WordPress typically stem from a handful of root causes: missing or incorrect SMTP credentials, firewall-blocked ports, mismatched sender addresses, or missing DNS authentication records. WP Postman, the pre-installed SMTP plugin on every WP Stratos site, logs all outgoing email attempts and error responses, giving you a clear starting point for diagnosing any problem before you start changing settings.
+import PostmanVersion from "/snippets/wp-postman-version.mdx";
 
-## Check Email Logs First
+If your site's email isn't arriving, open the Mail Log first. It tells you whether the email left your site, and that decides what to do next. Most sites send through the WP Postman relay, so this page starts there. SMTP problems are further down.
 
-Before adjusting any configuration, review the email logs to identify the exact error WP Postman recorded.
+<PostmanVersion />
+
+## Start with the Mail Log
+
+Go to **Settings → WP Postman → Mail Log** and look for the email.
+
+| What you see | What it means | Go to |
+| --- | --- | --- |
+| **Failed** | It wasn't sent. Click the row for the error | [Relay errors](#relay-errors) or [SMTP errors](#smtp-errors) |
+| **Sent** or **Delivered**, but nobody got it | It left your site | [It was sent but never arrived](#it-was-sent-but-never-arrived) |
+| Nothing at all | WP Postman didn't log it | [The log is empty](#the-log-is-empty) |
+
+## The log is empty
+
+- **PHP Mail is selected.** Those emails aren't logged. Go to the **General** tab and choose **WP Postman**
+- **Log Retention is Off.** Turn it on at the top of the Mail Log
+- **Another mail plugin is active.** It may be sending instead of WP Postman. Keep one of them
+- **The email was never created.** Send one from the **Test Email** tab. If that shows up in the log, look at the settings of the form or plugin that should have sent yours
+
+## Relay errors
+
+<AccordionGroup>
+  <Accordion title="From address not authorised">
+    Your domain changed and the key is still for the old one. It fixes itself within a day, or you can [refresh the key now](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change).
+
+    On a staging site, check that the From address uses the staging domain.
+  </Accordion>
+
+  <Accordion title="API key rejected">
+    WP Postman asks for a new key by itself and tries once more. Wait a few minutes and click **Check again** on the General tab. If nothing changes, [refresh the key](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change).
+  </Accordion>
+
+  <Accordion title="API key not configured">
+    The site doesn't have a key yet. Make sure WP Stratos Environment is active and up to date, then give it a few minutes. You don't have to add anything to `wp-config.php` on WP Stratos, even if the message mentions it.
+  </Accordion>
+
+  <Accordion title="Cannot reach the relay">
+    Your site couldn't connect to our mail service. Check the [status page](https://status.wpstratos.com) and try again shortly. If only your site has this, a security plugin may be blocking outgoing requests to `api.wppostman.com`.
+  </Accordion>
+
+  <Accordion title="The hourly limit was reached">
+    Your site sent more email in an hour than its limit allows. It clears with time. Emails that failed aren't sent again automatically, so resend anything important.
+
+    If you didn't expect that much email, look through the Mail Log for spam coming from a contact form. For a newsletter, use a newsletter service.
+  </Accordion>
+
+  <Accordion title="An address is invalid">
+    WP Postman skips an address it can't use and sends to the others. If every address is wrong, the email fails. Check the recipient field in your form or shop settings for a typo.
+  </Accordion>
+</AccordionGroup>
+
+## It was sent but never arrived
 
 <Steps>
-  <Step title="Open WP Postman Email Logs">
-    In your WordPress admin, navigate to **Settings → WP Postman → Mail Log**. For a full walkthrough of the logs interface, see the [Email Logs documentation](/plugins/wp-postman/email-logs).
+  <Step title="Check the spam folder">
+    At a company, ask their IT team to look in quarantine as well.
   </Step>
-  <Step title="Locate failed delivery entries">
-    Filter the log by **Status: Failed**. Click on any failed entry to expand the full SMTP response. The response code and message will tell you precisely where the delivery broke down, for example, an authentication rejection versus a connection refusal.
+  <Step title="Look at Auto DKIM Signing">
+    It's on the **General** tab and should say **Enabled**. If it says **Not Configured**, your domain is missing the `_mb` TXT record. Follow [DNS Configuration](/domains/dns-configuration). **Check Failed** means the lookup didn't work, so try again.
   </Step>
-  <Step title="Note the error message">
-    Copy the exact error text before proceeding. Use it to match against the common issues listed below so you apply the right fix without guesswork.
+  <Step title="Check the recipient's address">
+    A small typo can still be a real address that belongs to someone else.
+  </Step>
+  <Step title="Send one to a different provider">
+    If Gmail gets it and one company doesn't, that company is filtering you. Ask them to allow your domain.
   </Step>
 </Steps>
 
-## Common Issues
+If it says **Delivered** and still can't be found, the recipient's mail server has it, and only they can look further.
 
-<Accordion title="Emails not sending at all">
-  If no emails are being sent and there are no entries in the log, WP Postman is likely not yet configured with SMTP credentials. Out of the box, WP Postman needs a valid SMTP host, port, username, and password before it can deliver mail.
+## SMTP errors
 
-  Follow the [SMTP Configuration guide](/plugins/wp-postman/smtp-configuration) to complete the setup. Once credentials are saved, use the test email feature (described below) to confirm delivery works.
-</Accordion>
+These only apply if you chose your own provider in WP Postman.
 
-<Accordion title="From address is not authorised for this key">
-  This shows up after you change your site's domain. Your WP Postman API key is tied to the old domain, so mail from the new one gets rejected.
+<AccordionGroup>
+  <Accordion title="Authentication failed">
+    The username or password is wrong. Many providers have separate SMTP credentials, so your normal login or API key may not work. [Delivery Methods](/plugins/wp-postman/smtp-configuration) says what each provider needs.
 
-  You can wait up to a day for the key to refresh by itself, or fix it now with a few commands over SSH. See [Refresh your API key after a domain change](/plugins/wp-postman/smtp-configuration#refresh-your-api-key-after-a-domain-change).
-</Accordion>
+    For Gmail you need an App Password. On WP Postman 3.10.3, choose an SMTP password without `<` or `%` in it.
+  </Accordion>
 
-<Accordion title="Authentication error">
-  An authentication error means the SMTP server accepted the connection but rejected your login credentials. Double-check that the **SMTP username and password** in **Settings → WP Postman → General** exactly match those provided by your email service.
+  <Accordion title="Connection timed out or could not connect">
+    Check the host name for typos, then the port. Port 587 goes with TLS and port 465 with SSL. Avoid port 25, since it's often blocked.
 
-  If you are using **Gmail**, standard account passwords no longer work with third-party SMTP clients. You must generate an **App Password**:
+    If both are right and it still fails, contact [Mission Control](mailto:missioncontrol@wpstratos.com).
+  </Accordion>
 
-  1. Enable **2-Step Verification** on your Google account at [myaccount.google.com/security](https://myaccount.google.com/security).
-  2. Under **Security → App Passwords**, generate a new password for "Mail."
-  3. Paste the generated 16-character password into the WP Postman password field. Do not use your regular Gmail password.
-</Accordion>
+  <Accordion title="Sender or recipient rejected">
+    Your provider only lets you send from addresses or domains you've verified with them. Check that the **From Email** is one of those. The error may also name a recipient that doesn't exist.
+  </Accordion>
 
-<Accordion title="Connection timeout">
-  A connection timeout means WP Postman couldn't establish a connection to the SMTP server at all. The most common causes are an incorrect **SMTP hostname** or **port number**.
+  <Accordion title="It goes to spam">
+    Add the SPF and DKIM records your provider gives you to your domain's DNS. If the domain already has an SPF record, add your provider to that one, since a domain can only have one. See [DNS Configuration](/domains/dns-configuration).
+  </Accordion>
+</AccordionGroup>
 
-  Verify both values with your email provider's documentation. Common port configurations are:
+If you don't have to use your own provider, switching to the **WP Postman** method gets rid of this whole group of problems.
 
-  - **Port 587** with STARTTLS encryption (recommended by most providers)
-  - **Port 465** with SSL/TLS encryption
-  - **Port 25** (often blocked by hosting environments, avoid this port)
-
-  If you're unsure, try port **587 with STARTTLS** first, as it is the most widely supported combination.
-</Accordion>
-
-<Accordion title="Emails going to spam">
-  Spam placement usually means one of two things: your **From Email** address doesn't match the domain you're sending from, or your domain is missing **SPF and DKIM** authentication records.
-
-  - Set the **From Email** in WP Postman to an address on the same domain as your site (e.g., `hello@yourdomain.com`, not a personal Gmail address).
-  - Add SPF and DKIM records to your DNS. See the [Setting Up SPF and DKIM](#setting-up-spf-and-dkim) section below.
-
-  Even a correctly configured server can land in spam if the sending IP has a poor reputation. Using a dedicated transactional email service dramatically improves deliverability.
-</Accordion>
-
-<Accordion title='"Could not connect to SMTP" error'>
-  This error often indicates a **firewall block** rather than a configuration problem. Many hosting environments, including some ISPs, block outbound traffic on **port 25** to prevent spam. If you're using port 25, switch to **port 587** (STARTTLS) or **port 465** (SSL).
-
-  If the error persists on port 587 or 465, open a support request through the Cloud Panel (see the [FAQ](/troubleshooting/faq) for what to include) to confirm there are no outbound SMTP restrictions on your specific plan.
-</Accordion>
-
-<Accordion title="Recipient address rejected">
-  A recipient rejection means the receiving server refused to accept the message. This can happen if the recipient's mail server has blocklisted your sending IP or domain. To work around this:
-
-  - Try changing the **From Email** to a different address or domain.
-  - Switch to a reputable transactional email provider (SendGrid, Mailgun, or Amazon SES), whose IP addresses are monitored and maintained to stay off blocklists.
-  - Ask the recipient to check if their IT team has blocked your domain, particularly for corporate or enterprise email systems.
-</Accordion>
-
-## Setting Up SPF and DKIM
-
-SPF (Sender Policy Framework) and DKIM (DomainKeys Identified Mail) are DNS-based authentication standards that prove to receiving mail servers that emails from your domain are legitimate. SPF specifies which servers are allowed to send mail on behalf of your domain. DKIM adds a cryptographic signature to each outgoing message that recipients can verify against a public key in your DNS.
-
-Together, these two records significantly reduce the chance of your emails being flagged as spam or rejected outright. They are especially important when using a third-party SMTP provider.
-
-<Note>
-  SPF and DKIM record values are provided by your SMTP provider (e.g., SendGrid, Mailgun, Postmark). Log in to your provider's dashboard to find the exact TXT record values, then add them to your domain's DNS as **TXT records**. For instructions on adding DNS records, see the [DNS Configuration guide](/domains/dns-configuration).
-</Note>
-
-## Send a Test Email
-
-After making any configuration change, always send a test email to confirm delivery is working before relying on it in production.
+## Test it
 
 <Steps>
-  <Step title="Open the Test Email tab">
-    Go to **Settings → WP Postman → Test Email** in your WordPress admin.
+  <Step title="Send a test">
+    Go to **Settings → WP Postman → Test Email**, enter your address and click **Send Email**.
   </Step>
-  <Step title="Send a test email">
-    Fill in the To, Subject, and Message fields, then click **Send Test Email**.
-  </Step>
-  <Step title="Check the result">
-    If the test succeeds, check the recipient inbox (and spam folder). If it fails, a new entry will appear in **Mail Log** with the error, use that to guide your next troubleshooting step.
+  <Step title="Check your inbox and the log">
+    You want to see it in both.
   </Step>
 </Steps>
 
-<Tip>
-  For production sites handling transactional email (order confirmations, password resets, notifications), use a dedicated transactional email service such as **SendGrid**, **Mailgun**, or **Amazon SES** instead of Gmail. These services are purpose-built for high-volume delivery, provide detailed analytics, and offer significantly better inbox placement rates and higher sending limits than personal email accounts.
-</Tip>
+Still not working? Email [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com) with your domain, the recipient, the time and the error from the log.

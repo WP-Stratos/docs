@@ -1,0 +1,117 @@
+---
+title: "WP Stratos AI Settings and wp-config.php Options"
+sidebarTitle: "Settings & wp-config"
+description: "Every WP Stratos AI setting with its default and when to change it, plus the wp-config.php constants that lock them on client sites and stricter setups."
+keywords: ["wp stratos ai settings", "wp-config mcp constants", "mcp rate limit wordpress", "mcp ip allowlist wordpress", "trusted proxies wordpress mcp"]
+icon: "settings"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+Settings for WP Stratos AI are under **WP Stratos AI → Settings**. You can also set them in `wp-config.php`, which locks them so nobody can change them from wp-admin.
+
+<AiVersion />
+
+## Access & safety
+
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| **Rate limit** | 120 per minute, per token | Lower it if AI work slows your site down. Too low and long jobs get cut off |
+| **Roles that can connect an AI client** | Administrator, Editor, Author | Limit it to administrators on client sites |
+| **Draft mode** | Off | See [Approvals & Draft mode](/plugins/wp-stratos-ai/approvals-and-draft-mode) |
+| **Self-service API keys and connections** | Off | Your team looks after its own keys |
+| **When plugins add tools** | Hold Write and Destructive | Leave it |
+
+## Logging & history
+
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| **Audit log** | On, 30 days | Go longer for client work |
+| **Change history** | On, 30 days | Go longer if you want more time to undo something |
+
+## Advanced
+
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| **Minimum capability for External Data tools** | Administrators | Your editors need Analytics or Search Console |
+| **Max title length** | No limit | You want titles kept short. A longer title gives the AI app an error |
+| **IP whitelist** | Empty, so everyone | Only for apps that connect from a fixed address |
+
+<Warning>
+  Claude.ai and ChatGPT connect from their own servers, so your office address won't cover them. An IP whitelist without their addresses blocks them.
+</Warning>
+
+## Sign-in times
+
+These are under **Connections → Token lifetimes and client registration**.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Access token lifetime** | 1 hour | The app renews it by itself |
+| **Refresh token lifetime** | 30 days | After this long without use, people sign in again |
+| **Enable dynamic client registration** | On | Lets new apps connect. Turn it off when everyone's set up |
+
+## Lock settings in wp-config.php
+
+Put these above the line that says "That's all, stop editing!". Environment variables with the same names work too, and a constant wins if you have both.
+
+```php
+// Turn WP Stratos AI off
+define( 'WP_STRATOS_AI_DISABLED', true );
+
+// Or keep it on with stricter rules
+define( 'WP_STRATOS_AI_DRAFT_MODE', 'strict' );
+define( 'WP_STRATOS_AI_APPROVAL_REQUIRED', true );
+define( 'WP_STRATOS_AI_API_KEY_HEADER_ONLY', true );
+define( 'WP_STRATOS_AI_AUDIT_LOG_RETENTION', 90 );
+```
+
+| Constant | Values | Default |
+| --- | --- | --- |
+| `WP_STRATOS_AI_DISABLED` | `true` turns everything off. This one only works as a constant | Not set |
+| `WP_STRATOS_AI_PAUSED` | `true`, `false` | `false` |
+| `WP_STRATOS_AI_DRAFT_MODE` | `off`, `new_content`, `strict` | `off` |
+| `WP_STRATOS_AI_APPROVAL_REQUIRED` | `true` makes destructive tools ask | `false` |
+| `WP_STRATOS_AI_RATE_LIMIT_PER_MINUTE` | 1 to 1000 | `120` |
+| `WP_STRATOS_AI_MAX_TITLE_LENGTH` | 0 to 2000, where 0 is no limit | `0` |
+| `WP_STRATOS_AI_IP_WHITELIST` | Addresses or ranges, separated by commas | Empty |
+| `WP_STRATOS_AI_API_KEY_HEADER_ONLY` | `true` refuses tokens in the address | `false` |
+| `WP_STRATOS_AI_SELF_SERVICE_KEYS` | `true`, `false` | `false` |
+| `WP_STRATOS_AI_SELF_SERVICE_MAX_KEYS` | 1 to 1000 for each user | `10` |
+| `WP_STRATOS_AI_AUDIT_LOG_ENABLED` | `true`, `false` | `true` |
+| `WP_STRATOS_AI_AUDIT_LOG_RETENTION` | 1 to 365 days | `30` |
+| `WP_STRATOS_AI_CHANGE_LOG_ENABLED` | `true`, `false` | `true` |
+| `WP_STRATOS_AI_CHANGE_LOG_RETENTION` | Days | `30` |
+| `WP_STRATOS_AI_CHANGE_LOG_CAPTURE_DB` | `true` records raw database writes | `false` |
+| `WP_STRATOS_AI_OAUTH_DCR_ENABLED` | `false` stops new apps from connecting | `true` |
+| `WP_STRATOS_AI_OAUTH_ACCESS_TOKEN_TTL` | Seconds, 60 or more | `3600` |
+| `WP_STRATOS_AI_OAUTH_REFRESH_TOKEN_TTL` | Seconds, 60 or more | `2592000` |
+| `WP_STRATOS_AI_TRUSTED_PROXIES` | Addresses of your own proxy | Empty |
+| `WP_STRATOS_AI_CLIENT_IP_HEADER` | The header your proxy uses | `X-Forwarded-For` |
+
+**Settings → Advanced → Deployment-controlled settings** shows what's locked and flags values that aren't valid. An invalid value is ignored and a safe one is used. An invalid IP list **blocks everyone**, so check that one twice.
+
+<Note>
+  You only need the two proxy options if you've put your own proxy in front of the site and the Audit log shows its address for every request. List only proxies you control. Anyone behind a trusted address can claim to be someone else.
+</Note>
+
+### Copy settings to another site
+
+With WP-CLI you can print your current settings, ready to paste into another site's config:
+
+```bash
+wp wp-stratos-ai config export
+```
+
+### Turn it off from code
+
+```php
+add_filter( 'wp_stratos_ai_enabled', '__return_false' );
+```
+
+This has to run before plugins finish loading, so put it in a must-use plugin. A theme loads too late.
+
+## What happens to the data
+
+Deactivating WP Stratos Environment stops the clean-up jobs and leaves connections, logs and settings in the database. Deleting it removes them. The [two must-use plugins](/plugins/wp-stratos-environment/overview#what-keeps-running-without-it) stay either way.

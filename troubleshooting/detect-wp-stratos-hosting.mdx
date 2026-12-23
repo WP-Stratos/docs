@@ -17,7 +17,7 @@ platform: WP Stratos
 x-powered-by: WP Stratos Managed Cloud
 ```
 
-The [WP Stratos Environment plugin](/plugins/wp-stratos-environment/overview) sets them, and it ships pre-installed and pre-activated on every account on the platform. HTTP header names are case-insensitive, so `Platform` and `X-Powered-By` in a browser's dev tools are the exact same headers.
+They come from [WP Stratos Environment](/plugins/wp-stratos-environment/overview), which is installed on every site we host. From version 1.8.0 a small must-use plugin sends them, so they're there even if someone deactivates Environment. HTTP header names are case-insensitive, so `Platform` and `X-Powered-By` in a browser's dev tools are the exact same headers.
 
 If both show up, the site is on WP Stratos. That's the whole check.
 
@@ -43,7 +43,7 @@ Occasionally something between the browser and the origin strips custom headers:
 
 - **Plugin footprint.** [Aero](/plugins/aero/overview) (caching and performance) and [WP Postman](/plugins/wp-postman/overview) (email delivery) are WP Stratos's own plugins. They're installed directly on the platform rather than pulled from the WordPress.org directory, and finding either one active alongside WP Stratos Environment is close to conclusive by itself.
   - Aero stores cached files under `/wp-content/cache/aero/` and NextGen images (AVIF & WebP) look like `/wp-content/aero-nextgen/uploads/<YEAR>/<MONTH>`
-- **Cache state values.** Aero's edge cache and cache warmer produce a specific set of states, `EDGE HIT`, `BC HIT`, `BC SET`, `REFRESHING`, `NO HIT`, visible in cache-related response headers when Aero is active. A generic caching plugin won't produce that exact vocabulary.
+- **Cache headers.** Look for `x-ac`, which Edge Cache adds, and `x-nananana`, which comes from Batcache. Open the page twice, since the first visit may not be cached. Other hosts can use Batcache too, so treat these as a hint.
 
 Neither signal alone is proof. Paired with the headers above, there's not much room left for doubt.
 
@@ -85,11 +85,11 @@ They're present unmodified on every request, on every plan, with no exceptions.
   </Accordion>
 
   <Accordion title="Do the headers show up on every page, or just the homepage?">
-    Every page, every wp-admin screen, every REST response. The plugin sets them at the request level, not per template, so there's no page where they'd be missing.
+    Every page, every wp-admin screen, every REST response. They're added to the whole response, so it doesn't matter which theme or template a page uses.
   </Accordion>
 
   <Accordion title="I know a site is on WP Stratos, but I don't see the headers. What's going on?">
-    Something upstream of the origin server is probably stripping them, a proxy, a security tool, or occasionally a misconfigured CDN on the customer's end. Try the raw curl check instead of dev tools first. If it still comes back empty, the site owner should confirm WP Stratos Environment is active in wp-admin.
+    Something upstream of the origin server is probably stripping them, a proxy, a security tool, or occasionally a misconfigured CDN on the customer's end. Try the raw curl check instead of dev tools first. If it still comes back empty, ask the site owner to look for `wp-stratos-brand.php` under **Plugins → Must-Use** in wp-admin. On versions before 1.8.0, WP Stratos Environment has to be active.
   </Accordion>
 
   <Accordion title="Do the headers differ between hosting plans?">

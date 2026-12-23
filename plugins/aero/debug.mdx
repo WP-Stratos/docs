@@ -1,46 +1,51 @@
 ---
-title: "Aero Debug: Full Diagnostic Report"
+title: "Get Aero's Debug Report for Support"
 sidebarTitle: "Debug"
-description: "Aero's Debug screen provides a copy-ready diagnostic report covering every module: settings, cache state, triggers, Batcache configuration, Guest Mode, and server environment."
+description: "Turn on Aero's Debug Mode, copy the diagnostic report, see what it includes, and check it for private details before you share it with anyone outside support."
 keywords: ["wordpress plugin debug mode", "aero diagnostic report", "batcache troubleshooting", "wp-cron not running"]
 icon: "stethoscope"
 ---
 
-The Debug screen (**Aero → Debug**) has one job: give you a single, copy-ready diagnostic report covering the entire plugin, every module, every setting, every timestamp, in one text block you can paste into a support ticket or read through yourself when something's not behaving as expected.
+import AeroVersion from "/snippets/aero-version.mdx";
 
-## Debug Mode
+**Aero → Debug** puts your Aero settings and cache status into one block of text. Send it with a support request and you'll save yourself a round of questions.
 
-A single toggle. On, it makes the diagnostic report available and keeps it current. There's no frontend behavior change and no performance cost to leaving this on; it's safe to enable permanently and simply ignore until you need it.
+<AeroVersion />
 
-## What the report contains
+<Tip>
+  Is one page broken? Add `?aero-off=1` to its address first. That tells you whether Aero is involved at all. [Fix a broken page](/plugins/aero/fix-a-broken-page) has the rest of the steps.
+</Tip>
 
-One click generates a plain-text report covering:
+## Get the report
 
-- **Core Aero settings**: every [Optimization](/plugins/aero/optimization)-screen toggle and its current state
-- **Cache directories and file counts**: what Aero has actually generated on disk
-- **Batcache configuration**: the live `wp-config.php` values from [Caching](/plugins/aero/caching), if WP Stratos hosting configuration is in play
-- **Flush triggers and last-run timestamps**: exactly when each automated trigger last fired, useful for confirming a trigger is actually working rather than just enabled
-- **Purge order and schedule**: current [sequence and scheduled-flush settings](/plugins/aero/purge-schedule), next and last scheduled run, and whether `DISABLE_WP_CRON` is set
-- **[Edge Cache](/plugins/aero/edge-cache) status**: enabled/disabled, last backend status, Defensive Mode state
-- **Batcache status**: a live browser probe of actual response headers, not just configuration
-- [**Guest Mode and isolation**](/plugins/aero/experimental): level, both isolation layers' status, whether the wp-config snippet is detected
-- **Deployed mu-plugin modules**: which mu-plugin files Aero has written and whether they're present
-- **Server environment**: PHP version, web server, relevant extensions
+<Steps>
+  <Step title="Turn on Debug Mode">
+    It's off by default. It doesn't change your site for visitors, so you can leave it on.
+  </Step>
+  <Step title="Generate the report and copy it">
+    Do this while the problem is happening if you can.
+  </Step>
+  <Step title="Send it to Mission Control">
+    Paste it into an email to [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com), along with the page address and what you expected to see.
+  </Step>
+</Steps>
 
-## When to use it
+<Warning>
+  The report has your settings, folder paths, excluded pages and server details in it. Read it through before you post it on a public forum.
+</Warning>
 
-<AccordionGroup>
-  <Accordion title="Filing a support request">
-    Generate and paste the full report rather than describing your settings from memory. It answers most of the clarifying questions a support agent would otherwise need to ask, which materially speeds up resolution.
-  </Accordion>
+## What's in it
 
-  <Accordion title="After a change that didn't behave as expected">
-    Check the relevant timestamp section, did the trigger actually fire when you think it did? Is the purge order what you configured, or did an edit not save? The report is a faster way to confirm the plugin's actual state than clicking back through every screen individually.
-  </Accordion>
+- Optimization settings and how many files Aero has made
+- Batcache settings and your excluded pages
+- Flush triggers, and when each one last ran
+- Purge order, scheduled flushes and whether WP-Cron is disabled
+- Edge Cache and Defensive Mode status
+- Guest Mode and isolation
+- PHP version, web server and extensions
 
-  <Accordion title="Auditing a site you didn't originally configure">
-    If you've inherited a site, the debug report is the fastest way to understand everything Aero is currently doing without reconstructing it screen by screen.
-  </Accordion>
-</AccordionGroup>
+The report doesn't cover everything. If your question is about images, a visit measurement or the setup wizard, add a screenshot of that screen.
 
-For issues that specifically look like stale content, mismatched WooCommerce behavior, or CSS/JS not updating, check [Cache Issues](/troubleshooting/cache-issues) first, the debug report is diagnostic, that page is the fix.
+## Reading it yourself
+
+If an edit isn't showing up, find the flush triggers in the report. "Never" next to a trigger usually means it's switched off. If scheduled jobs are late, look at the WP-Cron line.

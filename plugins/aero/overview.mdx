@@ -1,100 +1,102 @@
 ---
 title: "Aero: Caching and Performance for WordPress"
 sidebarTitle: "Overview"
-description: "Discover how Aero's caching, image optimization, minification, and CDN tools work together to speed up your WP Stratos site from the moment it launches."
+description: "What each Aero screen does, how a page moves through the cache layers on WP Stratos, which settings are on by default, and where to start on a new site."
 keywords: ["wordpress caching plugin", "wp stratos aero", "core web vitals wordpress", "page speed optimization plugin", "batcache and edge cache", "wordpress performance plugin"]
 icon: "chart-spline"
 ---
 
+import AeroVersion from "/snippets/aero-version.mdx";
+
+Aero is the performance plugin on every WP Stratos site. It manages your page caches and rewrites each page so browsers have less to download. It was built for the WP Stratos cache stack, so it knows when to clear Batcache and Edge Cache and in what order.
+
+<AeroVersion />
+
 <Frame>
-  <img
-    src="/images/Aero-v2-10-1-optimization-screen.png"
-    alt="Aero V2 10 1 Optimization Screen"
-    title="Aero V2 10 1 Optimization Screen"
-    className="mx-auto"
-  />
+  ![The Aero Optimization screen with the Safe, Balanced and Aggressive levels](/images/aero-optimization.png)
 </Frame>
 
-Aero is the performance plugin that ships on every WP Stratos site, and it's built from eight separate modules, each one owning a different part of the request lifecycle. A single request touches several of them on its way from the moment a bot or visitor hits your server to the moment the last byte of CSS reaches their browser.
+## New site? Start here
 
-If you've used a typical "all in one speed plugin" before, drop your assumptions. Aero was built specifically for WP Stratos's Batcache and Edge Cache stack, and several of its screens exist purely to keep those layers coherent with each other. Here's the map before you go module by module.
+1. Run the [setup wizard](/plugins/aero/setup-wizard). It takes about two minutes and picks an optimization level for you.
+2. Turn on the [flush triggers](/plugins/aero/caching#automated-flush-triggers) you need. They're off until you switch them on.
+3. If you want WebP and AVIF, turn on [auto-optimize for new uploads](/plugins/aero/images#processing-rules) as well as the image optimizer.
+4. Open a few pages in a private window. Try the menu, then anything that moves.
 
-## The eight screens
+<Note>
+  Updated from a version older than 2.11? Aero kept the behavior you had, so your site may not match the defaults in these docs. Run the setup wizard when you're ready for the new engine.
+</Note>
+
+## The screens
 
 <CardGroup cols={2}>
-  <Card title="Cache" icon="database" href="/plugins/aero/caching" cta="Learn about Caching">
-    Page-level Batcache: what triggers a purge automatically, per-page flushing, and the mu-plugin behaviors that shape how Batcache stores your pages.
+  <Card title="Setup wizard" icon="wand-sparkles" href="/plugins/aero/setup-wizard">
+    Checks your site and suggests settings. You can run it again whenever you like.
   </Card>
-
-  <Card title="Edge Cache" icon="globe" href="/plugins/aero/edge-cache" cta="How to use the Edge Cache">
-    Enable, purge, and disable WP Stratos's Edge Cache CDN layer. Includes Defensive Mode for traffic spikes or attacks.
+  <Card title="Optimization" icon="zap" href="/plugins/aero/optimization">
+    How your pages load, from CSS and scripts to fonts.
   </Card>
-
-  <Card title="Cache Warmer" icon="flame" href="/plugins/aero/cache-warmer" cta="How to warm your cache">
-    Rebuilds cache in the background right after a flush, so real visitors never pay the "first hit after purge" cost. Reads your sitemap and llms.txt.
+  <Card title="Images" icon="image" href="/plugins/aero/images">
+    WebP and AVIF conversion on your own server, plus tools to replace images.
   </Card>
-
-  <Card title="Purge Order & Schedule" icon="clock" href="/plugins/aero/purge-schedule" cta="Scheduled Cache Purge">
-    Sets the order caches flush in (Aero, Batcache, Edge) and puts a WP-Cron safety net under the whole system.
+  <Card title="Cache" icon="database" href="/plugins/aero/caching">
+    Batcache settings, including what clears it and which pages stay out.
   </Card>
-
-  <Card title="Optimization" icon="zap" href="/plugins/aero/optimization" cta="Optimize your WordPress website">
-    Minification, JS deferral, async CSS, font self-hosting, and the WordPress-bloat cleanup that most Core Web Vitals advice actually points at.
+  <Card title="Edge Cache" icon="globe" href="/plugins/aero/edge-cache">
+    The copy of your site closest to each visitor. Defensive Mode for traffic spikes is here too.
   </Card>
-
-  <Card title="Images" icon="image" href="/plugins/aero/images" cta="Convert WordPress images to AVIF and WebP">
-    Local WebP and AVIF conversion for your whole media library, plus custom folders, media replacement, and three delivery modes.
+  <Card title="Purge & Schedule" icon="clock" href="/plugins/aero/purge-schedule">
+    The order the caches clear in, and an optional timed flush.
   </Card>
-
-  <Card title="Experimental" icon="flask-conical" href="/plugins/aero/experimental" cta="Secret formulas that guarantee 90+ mobile and desktop PageSpeed scores">
-    Guest Mode and cache isolation. Powerful, situational, and worth reading closely before you touch it.
+  <Card title="Cache Warmer" icon="flame" href="/plugins/aero/cache-warmer">
+    Rebuilds your pages after a flush so the next visitor doesn't wait.
   </Card>
-
-  <Card title="Debug" icon="terminal" href="/plugins/aero/debug" cta="Figure out what went wrong">
-    A single copy-paste diagnostic report covering every module, for support tickets and your own sanity checks.
+  <Card title="Debug" icon="terminal" href="/plugins/aero/debug">
+    One report you can copy into a support ticket.
+  </Card>
+  <Card title="Experimental" icon="flask-conical" href="/plugins/aero/experimental">
+    Guest Mode and cache isolation. Most sites should leave this alone.
+  </Card>
+  <Card title="Something looks off?" icon="life-buoy" href="/plugins/aero/fix-a-broken-page">
+    See a page without Aero, then find the setting that's causing the trouble.
   </Card>
 </CardGroup>
 
-## What actually happens on a page load
-
-It helps to picture the pipeline instead of memorizing eight menu names.
+## What happens when someone opens a page
 
 <Steps>
-  <Step title="Edge Cache serves the response, if it's warm">
-    WP Stratos's global edge nodes hold a copy of the page closest to the visitor. If it's there, nothing else in this list runs. This is the fastest possible outcome and the one Cache Warmer works hardest to guarantee.
+  <Step title="Edge Cache answers if it can">
+    If a server near the visitor has a copy of the page, it sends that and the request never reaches your site.
   </Step>
-  <Step title="Batcache serves the response, if Edge missed">
-    Batcache holds full-page HTML in the object cache, keyed by URL and cookie state. A hit here skips PHP and the database entirely.
+  <Step title="Batcache is next">
+    Batcache holds finished pages on your site's server. A hit here skips almost all of WordPress and the database.
   </Step>
-  <Step title="WordPress renders the page">
-    On a miss, WordPress builds the page as normal: theme, plugins, database queries, the works. This is the expensive path, and it's exactly what caching exists to avoid repeating.
+  <Step title="WordPress builds the page">
+    With no cached copy, WordPress runs your theme and plugins as usual. This is the slow path.
   </Step>
-  <Step title="Aero rewrites the output before it's sent">
-    While the page streams out, Aero swaps in minified CSS/JS, applies font optimizations, defers non-critical scripts, and (if enabled) rewrites images to WebP/AVIF markup. This step runs on every uncached render.
+  <Step title="Aero optimizes the result">
+    Aero trims the CSS, changes when scripts load and sorts out images and fonts before the page is sent.
   </Step>
-  <Step title="Batcache and Edge store the result">
-    The rewritten page gets cached at both layers so the next visitor lands back at step 1.
+  <Step title="Both caches keep a copy">
+    The optimized page is stored, so the next visitor gets it from step 1 or 2.
   </Step>
 </Steps>
 
-Two things follow directly from this pipeline, and they explain most of what you'll read on the other pages:
+This is why a changed setting may not show up straight away: you could be looking at a cached copy. Saving on the Optimization screen clears the page caches for you. For everything else there's **Flush All Caches**.
 
-**Caching and optimization are separate jobs.** A page can be perfectly minified and still slow, because nothing is caching it. A page can be cached instantly and still fail PageSpeed, because nothing is minifying it. Turning on every checkbox on one screen and ignoring the others is the most common way people under-use Aero.
+## Who can use what
 
-**Multiple cache layers mean multiple things to purge.** Clearing Batcache doesn't touch Edge Cache, and clearing Aero's minified file cache doesn't touch either. This is why [Purge & Schedule](/plugins/aero/purge-schedule) exists as its own screen instead of a single "clear everything" button buried somewhere. If a change still isn't showing after a full flush, [Cache Issues](/troubleshooting/cache-issues) walks through the rest of the checklist.
+| Area | Who sees it |
+| --- | --- |
+| Aero's settings screens | Administrators |
+| **Aero Cache Control** in the admin bar | Administrators, editors and anyone who can manage WooCommerce |
 
-## Where to start
-
-Aero ships with sane defaults. Minification, HTML compression, JS deferral, LCP preloading, and font optimization are all on from install. For most sites, the highest-leverage next step isn't flipping more switches, it's making sure the _cache_ side is actually keeping up with the _optimization_ side:
-
-1. Confirm your [purge order](/plugins/aero/purge-schedule) matches how your cache layers are actually stacked.
-2. Turn on the [Cache Warmer](/plugins/aero/cache-warmer) so flushes don't leave your homepage cold for the next visitor.
-3. Only reach for [Experimental](/plugins/aero/experimental) features if the first two steps don't get you where you need to be. Guest Mode solves a narrow problem and isn't free.
+Editors and shop managers can clear every cache from that menu. It's handy for content teams, but tell them a full flush makes the site slower for a minute while pages rebuild.
 
 <Note>
-  Aero is pre-installed and managed as part of WP Stratos hosting. If you deactivate it, it reactivates automatically on the next plugin update cycle. See [Plugin Reactivation](/troubleshooting/plugin-reactivation) if you need to disable specific features instead of the whole plugin.
+  Aero is a managed plugin. If you deactivate it, it comes back with the next plugin update. To switch off one feature instead, see [Plugin Reactivation](/troubleshooting/plugin-reactivation).
 </Note>
 
-## A note on where the wins actually come from
+## If you ever remove it
 
-Every screen in Aero eventually touches PageSpeed Insights or Core Web Vitals in some way. But the biggest, most durable ranking and UX lever remains **your content and your site's technical crawlability**, and shaving another 200ms off Time to Interactive won't change that. Google's own [generative AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says as much directly: speed and technical cleanliness support visibility, they don't substitute for having something useful on the page. Aero removes speed as a variable so your content gets judged on its own merits instead of on a slow server.
+Deactivating Aero stops its scheduled jobs and leaves the files it made on disk. Deleting it clears out its settings, its must-use plugins, the file caches and the WebP and AVIF images it generated. Your uploaded originals stay.

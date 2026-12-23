@@ -1,0 +1,90 @@
+---
+title: "The WP Stratos Welcome Banner, Explained"
+sidebarTitle: "Welcome Banner"
+description: "What each tile, chip and button on the WP Stratos dashboard banner means, what to do when one isn't green, who can see it, and how to hide it or bring it back."
+keywords: ["wp stratos welcome banner", "wordpress admin dashboard banner", "aero cache status widget", "hide wordpress dashboard banner"]
+icon: "house"
+---
+
+import EnvironmentVersion from "/snippets/environment-version.mdx";
+
+The banner is the first thing you see after you log in to WordPress. It tells you whether your caches and email are working and has buttons for a few common jobs. There's nothing to configure here.
+
+<EnvironmentVersion />
+
+## Performance
+
+The ring in the corner counts how many of Aero's features are on. **You don't need a full ring.** Some features aren't right for every site, and image conversion stays off until you want it.
+
+### The tiles
+
+Click a tile to open its screen in Aero.
+
+| Tile | What it can say |
+| --- | --- |
+| **Edge Cache** | Active, Disabled, or Defensive Mode with the time left |
+| **Page Cache** | Active, Enabled, Cloudflare, Unverified or Not enabled |
+| **Cache Warmer** | Ready, Disabled, or Warming with a progress bar |
+| **Image Optimizer** | Off, Converting, or the formats it's making. You need Aero 2.10 or later for this |
+| **LCP Preload** | Whether your main image loads first |
+
+**Unverified** on Page Cache means Aero couldn't confirm it from your dashboard. Open your site in a private window a couple of times, then reload. If you see **Not enabled**, contact [Mission Control](mailto:missioncontrol@wpstratos.com).
+
+### Optimization
+
+Below the tiles you'll find your current [level](/plugins/aero/setup-wizard#what-each-level-changes) and a chip for each feature, lit up when it's on. The chips come from your version of Aero, so the list changes with updates. **Run setup** opens Aero's wizard if you haven't been through it yet, and it turns into **Tune** after that.
+
+<Frame>
+  ![The Optimization strip on the banner with the Balanced level, feature chips and the quick action buttons](/images/environment-optimization-strip.png)
+</Frame>
+
+### Buttons
+
+| Button | What it does |
+| --- | --- |
+| **Warm cache now** | Rebuilds your cached pages |
+| **Turn on image optimization** | Switches on WebP and AVIF. You'll only see it while that's off. Read [Images](/plugins/aero/images#turn-it-on) first |
+| **Flush all caches** | Clears every cache in your [purge order](/plugins/aero/purge-schedule). Pages are slower until they're rebuilt |
+| **Purge schedule** | Opens Purge & Schedule |
+
+## WP Stratos AI
+
+<Badge color="blue">1.8+</Badge>
+
+<Frame>
+  ![The WP Stratos AI card on the banner with the status Ready](/images/environment-ai-card.png)
+</Frame>
+
+| Status | What it means |
+| --- | --- |
+| **Ready** | It's on and nothing is connected |
+| **Connected** | At least one AI app has access |
+| **Paused** | Every AI app is refused until you resume |
+| **Off** | It's switched off for this site |
+
+If it says Connected and you didn't expect that, open **WP Stratos AI → Connections** to see who approved it. The card also has a line about the setup wizard, showing whether it was run and when.
+
+## Mail Delivery
+
+| Status | What to do |
+| --- | --- |
+| **Delivering** | Nothing. Email is going out |
+| **PHP mail()** | Pick the WP Postman method in [WP Postman](/plugins/wp-postman/smtp-configuration) |
+| **API key missing** | Wait a few minutes after a new install. If it stays, see [Email Delivery](/troubleshooting/email-delivery) |
+| **Inactive** or **Not installed** | Use the button on the card |
+
+The three numbers count the last 30 days. Emails sent with PHP Mail aren't included. The card shows your WP Postman version as well <Badge color="blue">1.8+</Badge>
+
+## Links
+
+Getting started, Mission Control and the changelog are on the right. The changelog box shows the Environment version you're on <Badge color="blue">1.8+</Badge>
+
+## Who sees it
+
+Administrators get everything. Other users only get the greeting, along with the PHP and WordPress versions. The [Mail Log widget](/plugins/wp-stratos-environment/mail-log-widget#who-can-see-it) is separate and has its own rules.
+
+## Hide it or bring it back
+
+Click the **×** and choose **Hide permanently** or **Remind me tomorrow**. Only your own account is affected.
+
+To get it back, open **Screen Options** at the top of the dashboard and tick **Show Welcome Banner**.

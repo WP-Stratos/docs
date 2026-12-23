@@ -25,14 +25,17 @@ This guide walks you from a brand new WP Stratos account to a live, fully config
     For a detailed walkthrough of both options, see the [Connect a Domain](/domains/connect-domain) guide.
   </Step>
   <Step title="Configure your email">
-    Transactional email (password resets, order confirmations, contact form replies) is handled by **WP Postman**. In your WordPress admin, go to **Settings → WP Postman** and ensure you're on the WP Postman delivery method. Add a From Name and Save Changes. On the same page, you should see a green light next to API Key and **Auto DKIM Signing** should have a green **Enabled** tag next to it. If one or both of these aren't working, email [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com).
+    Transactional email (password resets, order confirmations, contact form replies) is handled by **WP Postman**. In your WordPress admin, go to **Settings → WP Postman** and ensure you're on the WP Postman delivery method. Add a From Name and click **Save Changes**. On the same page you should see **API key working**, and **Auto DKIM Signing** should say **Enabled**. Send yourself a message from the **Test Email** tab to be sure. If something isn't working, email [missioncontrol@wpstratos.com](mailto:missioncontrol@wpstratos.com).
 
-    For a full list of supported providers and recommended settings, see the [SMTP Configuration](/plugins/wp-postman/smtp-configuration) guide.
+    For a full list of supported providers and recommended settings, see [Delivery Methods](/plugins/wp-postman/smtp-configuration).
   </Step>
   <Step title="Optimize performance">
-    **Aero** is already active and caching is enabled by default. Your site is faster from the moment it launches without any manual setup. To review or adjust caching rules, object cache settings, or cache exclusions, go to **Aero → Settings** in your WordPress admin.
+    **Aero** is already active and caching is enabled by default. To get the most from it, go to **Aero → Optimization** in your WordPress admin and click **Run setup**. It takes about two minutes and helps you choose an optimization level. Then turn on the flush triggers you need under **Aero → Cache**, so edits show up right away.
 
-    For a full overview of every Aero feature, see the [Aero plugin documentation](/plugins/aero/overview).
+    See [Setup & levels](/plugins/aero/setup-wizard) for what each choice does.
+  </Step>
+  <Step title="Decide about AI access">
+    **WP Stratos AI** lets you connect apps like Claude and ChatGPT to your site. It's on by default, and nothing can use it until someone with an account approves a connection. Read the [overview](/plugins/wp-stratos-ai/overview) before you connect one, or [turn it off](/plugins/wp-stratos-ai/overview#turn-it-off-completely) if you don't want it.
   </Step>
 </Steps>
 
@@ -40,7 +43,7 @@ This guide walks you from a brand new WP Stratos account to a live, fully config
   Before pushing changes to your live site, use the **one-click staging environment** in the Cloud Panel. Create a staging clone, test your updates safely, then push the changes to production when you're happy with the results, all without touching your live site.
 </Tip>
 
-If you're setting this site up on behalf of a client, or as one of several sites you manage under your own hosting brand, the same five steps apply every time. That repeatability is the point. A new WordPress install with email, caching, and SSL already sorted out takes the same handful of minutes whether it's your first site or your fiftieth.
+If you're setting this site up on behalf of a client, or as one of several sites you manage under your own hosting brand, the same steps apply every time. That repeatability is the point. A new WordPress install with email, caching, and SSL already sorted out takes the same handful of minutes whether it's your first site or your fiftieth.
 
 ## Next steps
 

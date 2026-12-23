@@ -1,0 +1,95 @@
+---
+title: "WP Stratos AI Permissions and Tools"
+sidebarTitle: "Permissions & tools"
+description: "What Read-only, Read and write, and Full access let an AI app do in WordPress, which tools start switched off, and how to handle tools added by other plugins."
+keywords: ["wordpress mcp permissions", "limit ai access wordpress", "wordpress ai tools list", "mcp oauth scopes wordpress", "wordpress ai user roles"]
+icon: "list-checks"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+Three things decide what an AI app can do on your site. The WordPress user has to be allowed to do it, the connection has to include it, and the tool has to be switched on.
+
+<AiVersion />
+
+## Who can connect
+
+Set this under **WP Stratos AI → Settings → Roles that can connect an AI client**. Administrators, editors and authors are ticked by default. Administrators can always connect.
+
+An AI app never gets past its user's role. An author's app can't edit someone else's posts, and a contributor's app can write drafts but not publish them.
+
+<Warning>
+  If anyone can register on your site, make sure the role new accounts get isn't ticked. Otherwise a stranger could sign up and connect an AI app.
+</Warning>
+
+## Access levels
+
+You choose one when you approve a connection or create a token.
+
+| Access | What's included |
+| --- | --- |
+| **Read-only** | Looks things up. It can't change anything |
+| **Read + write content** | Creates and edits content, and **deletes posts and media**. It can't delete users, run a warm-up or image job in Aero, or restore from Change history |
+| **Editor role / Author role** | What that WordPress role can do |
+| **Full access** | Everything the user can do, including tools that plugins add later |
+| **Custom** | You pick |
+
+Go for the smallest one that works. You can always approve more later.
+
+## The Tools screen
+
+<Frame>
+  ![The Tools screen in WP Stratos AI, with tools grouped by Read, Write and Destructive](/images/ai-tools.png)
+</Frame>
+
+Tools under **WP Stratos AI → Tools** come in four groups:
+
+- **Read** tools look things up
+- **Write** tools create and edit. You can usually undo what they do
+- **Destructive** tools delete, switch or overwrite
+- **Unrestricted access** covers WP-CLI and direct REST requests, which can do anything the user's account can
+
+Switch a tool off and no AI app can use it, whatever access it was given. Changes apply right away, though an app may show its old list until you reconnect it or start a new chat.
+
+### Off until you turn them on
+
+| Area | Tools |
+| --- | --- |
+| **Users** | Create, update and delete users, change user details |
+| **Plugins and themes** | Install, activate, deactivate, update, switch, delete |
+| **Site** | Change site settings, update WordPress, run scheduled tasks, send email, WP-CLI |
+| **Design** | Templates, global styles, theme settings, custom CSS |
+| **Files and database** | Read files, search and replace |
+| **Aero** | Change the level or settings |
+
+### On from the start
+
+Reading and editing content is on, and so are the tools that delete posts, pages, media, comments, categories, tags and menus. **None of these ask for approval by default.** If that's more than you want, turn on [Require approval](/plugins/wp-stratos-ai/approvals-and-draft-mode#require-approval) or switch off the delete tools.
+
+**Reset to recommended** puts every tool back to how it started.
+
+## Tools from other plugins
+
+Plugins like WooCommerce, Yoast SEO and Elementor can add their own tools. **When plugins add tools**, under Settings, decides what happens to new ones.
+
+| Option | New tools that start on |
+| --- | --- |
+| **Hold Write and Destructive** (default) | Only the ones that read |
+| **Hold every new tool** | None |
+| **Hold Destructive** | Read and write |
+| **Hold nothing** | All of them |
+
+Stay on the default unless you check the Tools screen after every plugin install.
+
+## Outside data
+
+Under **Tools → External data** you can connect Google Analytics 4, Search Console, DataForSEO, Semrush, SE Ranking and Ahrefs. Your AI app can then answer questions like which pages lost traffic last month.
+
+- Some of these services charge for each request. An AI app can make a lot of them, so set a spending limit with the provider
+- Only administrators can use them by default, except Ahrefs, which is open to anyone who's connected. You can change this under **Settings → Advanced**
+- Your site needs its own WordPress security keys in `wp-config.php` to store the logins safely. If you change those keys later, you'll have to enter the logins again
+
+## Turn off direct REST access for one plugin
+
+The **REST namespaces** list on the Tools screen lets you close off a plugin's REST routes. Do this for anything an AI app shouldn't reach, such as a payment or booking plugin.

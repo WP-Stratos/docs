@@ -1,54 +1,71 @@
 ---
-title: "Why WP Stratos Managed Plugins Reactivate Automatically"
+title: "Why WP Stratos Plugins Reactivate, and What to Do Instead"
 sidebarTitle: "Plugin Reactivation"
-description: "Understand why WP Postman, Aero, and WP Stratos Environment auto-reactivate after updates and how to disable individual features without deactivating them."
-keywords: ["managed plugin keeps reactivating wordpress", "wordpress plugin auto reactivate fix", "wp stratos managed plugins explained"]
+description: "WP Postman, Aero and WP Stratos Environment switch back on with updates. Learn why, and how to turn off caching, email or AI access without fighting it."
+keywords: ["managed plugin keeps reactivating wordpress", "wordpress plugin auto reactivate fix", "wp stratos managed plugins explained", "stop wordpress sending email staging", "disable wp stratos ai"]
+icon: "refresh-cw"
 ---
 
-If you've deactivated WP Postman, Aero, or WP Stratos Environment and found them active again shortly afterwards, this is expected behaviour. These three plugins are part of the WP Stratos managed hosting infrastructure. Unlike standard third-party plugins, they are tied directly to your hosting environment and are automatically reinstated as part of the platform's update process.
+If you deactivated Aero, WP Postman or WP Stratos Environment and it's active again, nothing's broken. These three are managed plugins. Each time they're updated, any that were off are switched back on. You can turn off most of their features one by one, and updates leave those choices alone.
 
-## Which Plugins Are Managed?
+## What each one does
 
-The following plugins are pre-installed on every WP Stratos site and are considered part of the managed hosting layer:
+| Plugin | What stops without it |
+| --- | --- |
+| **WP Postman** | Email through our relay, and the mail log |
+| **Aero** | Speed optimization, cache settings and automatic flushing |
+| **WP Stratos Environment** | The dashboard banner and WP Stratos AI |
 
-- **WP Postman**: handles all outgoing WordPress email. Ensures your site can reliably send transactional emails such as order confirmations, password resets, and contact form notifications.
-- **Aero**: provides full-stack caching and performance optimisation, including page caching, object caching, minification, image optimisation, and Edge management.
-- **WP Stratos Environment**: identifies your site as WP Stratos-hosted, and adds a managed plugins overview plus an email activity widget to your WordPress dashboard. It does not manage PHP version or server configuration, that's handled from the Cloud Panel's [Developer Settings](/cloud-panel/developer-settings) instead.
+Updates bring security fixes and sometimes changes that need the plugin running, which is why they're switched on again.
 
-## Why Does This Happen?
+## Turn off what you don't need
 
-These plugins are integral to how WP Stratos manages your hosting environment. They enable the platform to deliver optimised page responses, relay outgoing email through a properly configured mail relay, and keep your site correctly identified as WP Stratos-hosted. Disabling any of them can silently break features that you or your visitors depend on, without any obvious error message pointing back to the deactivated plugin.
+<AccordionGroup>
+  <Accordion title="Stop caching a page">
+    Go to **Aero → Cache** and add the address to **Exclude Pages from Batcache & Edge Cache**. It has to be the exact address. See [page exclusions](/plugins/aero/caching#exclude-pages-from-batcache-and-edge-cache).
+  </Accordion>
 
-WP Stratos automatically applies updates to managed plugins to deliver security patches, compatibility fixes, and new features without requiring manual action from you. As part of this update process, any deactivated managed plugin is reactivated to ensure it operates correctly under the new version. This safeguard exists because an update to a managed plugin may introduce changes that only take effect correctly when the plugin is active.
+  <Accordion title="Turn off Edge Cache">
+    Go to **Aero → Edge Cache** and click **Disable Edge Cache**. Batcache on your server keeps working. Use this for short tests only, because a [full flush turns it back on](/plugins/aero/edge-cache#enable-purge-disable). To keep a page out of both caches, exclude it.
+  </Accordion>
 
-## What If I Need to Disable a Feature?
+  <Accordion title="Turn off Aero's optimization">
+    Under **Aero → Optimization**, choose **Safe** for the lightest set, or switch off single settings. For one page, developers can use the [`aero_skip_optimization` filter](/plugins/aero/fix-a-broken-page#for-developers).
+  </Accordion>
 
-Rather than deactivating a managed plugin, disable the specific feature you don't need from within the plugin's own settings. All three managed plugins are designed to support this workflow.
+  <Accordion title="Turn off WP Stratos AI">
+    To stop it for now, click **Pause AI access** on the WP Stratos AI dashboard. To keep it off, add `define( 'WP_STRATOS_AI_DISABLED', true );` to `wp-config.php`. Updates don't change either one. [More about this](/plugins/wp-stratos-ai/overview#turn-it-off-completely)
+  </Accordion>
 
-<Accordion title="Disable caching (Aero)">
-  You don't need to deactivate Aero to stop it from caching your pages. Navigate to **Aero → Cache** in your WordPress admin and toggle off **Page Cache**. The plugin remains active and continues to handle other tasks (such as image optimisation), but no pages will be cached.
+  <Accordion title="Hide the banner or the mail widget">
+    Click the **×** on the banner. For the widget, use **Screen Options**, or [hide it from other users](/plugins/wp-stratos-environment/mail-log-widget#who-can-see-it).
+  </Accordion>
+</AccordionGroup>
 
-  You can also disable individual optimisation features, such as CSS/JS minification or lazy loading, independently under **Aero → Optimization**, without affecting caching or the plugin's active status.
-</Accordion>
+## Stop outgoing email
 
-<Accordion title="Stop email sending (WP Postman)">
-  WP Postman only sends email when it has valid SMTP credentials configured. To prevent all outgoing email from your site, go to **Settings → WP Postman** and remove or clear the SMTP host, username, and password fields, then save. Without credentials, WP Postman will not attempt to deliver any mail. Or, change the delivery method to PHP mail.
+This is mostly for staging sites, where you don't want test orders to email real customers.
 
-  This approach is preferable to deactivation because it keeps the plugin active and ready to resume sending the moment you add credentials back.
-</Accordion>
+<Steps>
+  <Step title="Deactivate WP Postman">
+    Go to **Plugins** and click **Deactivate** under WP Postman.
+  </Step>
+  <Step title="Check that email has stopped">
+    Request a password reset for your own account. If it still arrives, something else is sending mail. Look for another mail plugin, or contact [Mission Control](mailto:missioncontrol@wpstratos.com).
+  </Step>
+  <Step title="Check again after updates">
+    The next plugin update switches WP Postman back on. Look at it after each one while you still need email off.
+  </Step>
+</Steps>
 
-<Accordion title="Hide WP Stratos Environment's dashboard elements from other users">
-  If you want to prevent certain WordPress users (such as Editor-role accounts) from seeing the welcome banner or mail log widget, use a role management plugin, such as **User Role Editor** or **Members**, to restrict access to the relevant admin menu pages and dashboard widgets. This keeps the plugin active and functional while removing the UI from users who don't need it.
-</Accordion>
+<Warning>
+  Changing the delivery method or clearing your SMTP details isn't a safe way to stop email. Some of it can still go out.
+</Warning>
 
-<Info>
-  Deactivating a managed plugin does not cause immediate problems in most cases, but the next scheduled plugin update will reactivate it automatically. If you are troubleshooting a suspected conflict with a managed plugin, we strongly recommend disabling the specific feature within the plugin's settings rather than deactivating the plugin itself. This narrows down the cause without risking the stability of your hosting environment.
-</Info>
+When you're done, activate WP Postman and send a test. Emails from the time it was off aren't sent later.
 
-<Note>
-  If you believe a managed plugin is directly causing a conflict with your theme or another plugin, reach out through the Cloud Panel (see the [FAQ](/troubleshooting/faq) for what to include). Our team can help you diagnose the root cause and find a resolution that doesn't require deactivating a managed plugin.
-</Note>
+## Think one of them is causing a problem?
 
-<Tip>
-  Deactivating, reactivating, and updating any plugin, managed or otherwise, can also be done in bulk from the Cloud Panel's [Plugins & Themes](/cloud-panel/plugins-and-themes) manager, without needing to log into wp-admin.
-</Tip>
+You can deactivate a managed plugin for a few minutes to test. For Aero there's a quicker way: add `?aero-off=1` to a page's address to see it without optimization <Badge color="blue">Aero 2.11+</Badge>
+
+If the plugin turns out to be the cause, contact [Mission Control](mailto:missioncontrol@wpstratos.com). Tell us what you turned off and what changed, and we'll take it from there.

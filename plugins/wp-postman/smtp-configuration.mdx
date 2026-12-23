@@ -1,48 +1,67 @@
 ---
-title: "Configure Your SMTP Provider Settings in WP Postman"
-sidebarTitle: "SMTP Configuration"
-description: "Step-by-step instructions for connecting WP Postman to your SMTP provider, with setup guides for Gmail, SendGrid, Mailgun, and Amazon SES."
-keywords: ["configure smtp wordpress", "gmail smtp wordpress setup", "sendgrid wordpress integration", "mailgun wordpress smtp", "amazon ses wordpress hosting"]
+title: "WP Postman Delivery Methods and Settings"
+sidebarTitle: "Delivery Methods"
+description: "Settings for the WP Postman relay and for SMTP providers such as Brevo, Mailgun, SendGrid, Gmail and Amazon SES, with key refresh steps and DKIM guidance."
+keywords: ["configure smtp wordpress", "gmail smtp wordpress setup", "sendgrid wordpress integration", "mailgun wordpress smtp", "amazon ses wordpress hosting", "wp postman api key"]
 icon: "mail-plus"
 ---
 
-Everything on this page lives under **WP Postman → General**. Pick a delivery method from the tile grid at the top, and the panel below it swaps to show only the fields that method needs. This guide covers all eight, field by field, plus the DKIM signing accordion that applies across most of them.
+import PostmanVersion from "/snippets/wp-postman-version.mdx";
 
-<Tip>
-  Not sure which method to pick? Use **WP Postman**, the default. It requires the least setup, doesn't depend on an SMTP port your host might restrict, and is the only method that reports back a real **Delivered** status in your [logs](/plugins/wp-postman/email-logs) instead of just Sent or Failed.
-</Tip>
+Choose how your site sends email under **Settings → WP Postman → General**. Most sites should stay on **WP Postman**. The other methods are for when you have to use your own mail provider.
+
+<PostmanVersion />
 
 ## WP Postman (the native relay)
 
-This is the default on WP Stratos, and there's no API key to add. Your site gets its own key automatically, tied to your site's domain.
+This is the default on WP Stratos. Your site gets its own API key, tied to your domain, and you never have to copy or paste it.
 
 | Field | What it does | Guidance |
 | --- | --- | --- |
-| **From Email Address** | The local part of your sending address. The domain half is fixed to your site's own hostname and can't be changed here, so a site at `example.com` will always send from `something@example.com`. | Safe to change anytime. `wppostman@yourdomain.com` is a reasonable default; some teams prefer `noreply@` or `hello@` depending on whether they want replies. |
-| **From Name** | The display name recipients see next to the address. | Safe to change anytime. Use your site or business name, not a person's name, unless the mail is genuinely from one person. |
-| **API key status banner** | Read-only. Shows whether your site's API key is working. | Nothing to configure, WP Stratos issues and manages the key for you. If the banner says your From address is not authorised, [refresh your API key](#refresh-your-api-key-after-a-domain-change). |
-| **Auto DKIM Signing** | A live DNS check, not a setting. Queries a public DNS resolver for a TXT record at `_mb.yourdomain.com` and reports whether it's present. | Nothing to configure. If the badge reads **Not Configured**, your domain either isn't using WP Stratos DNS yet or the record hasn't propagated. See [DNS Configuration](/domains/dns-configuration) or contact support if it's been more than a few hours. |
+| **From Email Address** | The part before the @. The domain is always your site's own | `wppostman` to start with. You might like `hello` or `orders` better |
+| **From Name** | The name people see | If you leave it empty and save, your site title is used |
+| **Auto DKIM Signing** | Checks your DNS for the record that proves the email is yours | It's a check, so there's no switch |
+
+### What the API key message means
+
+WP Postman keeps the result for up to 5 minutes. Use **Check again** after you fix something.
+
+| Message | What to do |
+| --- | --- |
+| **API key working** | Nothing. You're set |
+| **From address not authorised** | Your domain changed. [Refresh the key](#refresh-your-api-key-after-a-domain-change) |
+| **API key rejected** | WP Postman asks for a new key and tries the email again. If it stays like this for more than a few minutes, refresh the key yourself |
+| **No API key configured** | The site is waiting for its first key. Check that WP Stratos Environment is active and up to date |
+| **Cannot reach the relay right now** or **Could not verify the API key** | Usually temporary. Look at our [status page](https://status.wpstratos.com) if it lasts |
+
+### What the DKIM label means
+
+| Label | What to do |
+| --- | --- |
+| **Enabled** | Your `_mb` record is in place |
+| **Not Configured** | The record is missing or hasn't spread yet. Open the section to see the TXT record to add, then follow [DNS Configuration](/domains/dns-configuration). If it's been more than a few hours, contact support |
+| **Check Failed** | The lookup didn't work this time, so it says nothing about your record. Open the section and click **Retry** |
 
 <Info>
-  Your key can only send mail from your own site's domain, and it's never shown in the WP Postman settings. If it ever stops being accepted, WP Postman requests a new one and retries the email.
+  Your key keeps working if WP Stratos Environment is switched off, because a small must-use plugin looks after it. It's checked once a day <Badge color="blue">Environment 1.7+</Badge>
 </Info>
 
 ### Manual API keys (deprecated)
 
 <Badge color="red">Deprecated in WP Postman 3.9.2</Badge>
 
-Before version 3.9.2, you had to add a `WP_POSTMAN_API_KEY` constant to `wp-config.php`, either by hand or through [Developer Settings](/cloud-panel/developer-settings). That no longer works. From 3.9.2 on, your site's key is issued automatically.
+Before 3.9.2 you had to put a `WP_POSTMAN_API_KEY` in `wp-config.php` yourself. On WP Stratos that's handled for you now, and the automatic key is used even if the old line is still there. You can delete it or leave it.
 
-Still have the old constant in `wp-config.php`? You don't need to do anything. WP Postman uses your site's automatic key instead.
+On other hosting, WP Postman still reads this constant and the relay needs it.
 
-If you're on a version older than 3.9.2, update WP Postman to get an automatic key.
+On a version older than 3.9.2? Update WP Postman to get an automatic key.
 
 ### Refresh your API key after a domain change
 
 Your WP Postman API key only works for the domain it was issued to. If you switch your site to a new domain, like going from `yoursite.instratos.cloud` to `yourdomain.com`, the old key can stick around and you'll see something like this in **Settings → WP Postman**:
 
 ```text
-API key: Working, but From address (yourdomain.com) is not authorised for this key (yoursite.instratos.cloud)
+From address not authorised. This key sends as yoursite.instratos.cloud, but the From address uses yourdomain.com. Mail will be rejected.
 ```
 
 Until the key is refreshed, mail from your new domain gets rejected. WP Stratos checks for a new key once a day, so this usually clears up without you, but you can fix it right now over SSH.
@@ -112,123 +131,120 @@ Until the key is refreshed, mail from your new domain gets rejected. WP Stratos 
 
 ## PHP Mail
 
-No fields. Selecting this tells WordPress to fall back to its original behavior and hand mail directly to the server's local `mail()` binary.
+PHP Mail hands your email to the server without a sender login. There's nothing to fill in. It's also what WP Postman starts with if no API key exists when the plugin is first activated, which can happen on other hosting.
 
 <Warning>
-  Treat this as a diagnostic fallback, not a real delivery option. It carries no SPF, DKIM, or DMARC authentication of any kind, and most consumer inbox providers either bulk-file or silently drop mail sent this way. Its only legitimate use is confirming that WordPress itself is calling `wp_mail()` correctly while you troubleshoot something unrelated to delivery.
+  Don't leave a live site on PHP Mail. Many of these emails end up in spam or disappear, and they aren't in the Mail Log, so you won't see it happening.
 </Warning>
 
 ## SMTP.com
 
-Routes mail through a dedicated SMTP.com relay connection on port 2525, useful if your organization already runs mail through SMTP.com for other properties.
+Uses port 2525 with TLS.
 
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **From Email** | Sender address shown to recipients. | Safe to change anytime. |
-| **From Name** | Sender display name. | Safe to change anytime. |
-| **Sender Name (SMTP.com username)** | Your SMTP.com account's sender identity, used as the SMTP username. | Comes from your SMTP.com dashboard under sender management, not something to invent. |
-| **API Key** | Your SMTP.com API key, used as the SMTP password. | Rotate immediately if it's ever exposed. Test a send right after changing it, since a stale or revoked key fails silently until the next send attempt. |
+| Field | What to enter |
+| --- | --- |
+| **From Email** and **From Name** | The sender people see |
+| **Sender Name** | Your sender name from the SMTP.com dashboard. It's the login |
+| **API Key** | Your SMTP.com API key. It's the password |
 
 ## Brevo
 
-Connects over SMTP to `smtp-relay.brevo.com`. Brevo was formerly known as Sendinblue, and some older documentation and dashboard screens may still use that name.
+Connects to `smtp-relay.brevo.com` on port 587 with TLS. Brevo used to be called Sendinblue.
 
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **From Email (also used as SMTP username)** | This single field does double duty: it's both the sender address recipients see and the SMTP login. | Must be a sender address you've verified inside Brevo, not just any address on your domain. Unverified senders get rejected at the SMTP layer. |
-| **API Key / SMTP Password** | Brevo's **SMTP key**, specifically. | This is not the same string as Brevo's general-purpose API key. Brevo issues both from separate screens under **SMTP & API** in their dashboard, grab the one labeled for SMTP or the connection will authenticate-fail even with an otherwise correct key. |
+| Field | What to enter |
+| --- | --- |
+| **From Email** | A sender you've verified in Brevo. It's also the login |
+| **API Key / SMTP Password** | The **SMTP key** from **SMTP & API** in Brevo. The regular API key won't work |
 
 ## Mailgun
 
-Connects over SMTP, with the host chosen automatically based on your account's region.
+Port 587 with TLS.
 
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **From Email** | Sender address. | Safe to change anytime, but must be on a domain verified in Mailgun. |
-| **From Name** | Sender display name. | Safe to change anytime. |
-| **Domain** | The sending domain configured in your Mailgun account, used as the SMTP username. | Copy exactly from Mailgun's domain list, subdomains matter here. |
-| **API Key** | Your Mailgun SMTP password (not your Mailgun API key, despite the label). Find it under the domain's SMTP credentials panel in Mailgun. | Test a send after entering it. A mismatched region setting (below) will fail authentication even with a correct key. |
-| **Region** | Switches the SMTP host between `smtp.mailgun.org` (US) and `smtp.eu.mailgun.org` (EU). | Requires testing after any change. Mailgun's US and EU infrastructure are fully separate; picking the wrong region against a domain provisioned in the other one fails every send until corrected. |
+| Field | What to enter |
+| --- | --- |
+| **From Email** and **From Name** | An address on a domain you've verified in Mailgun |
+| **Domain** | The sending domain, copied from Mailgun, subdomain included |
+| **API Key** | The **SMTP password** from the domain's SMTP credentials. It's a different value from your Mailgun API key |
+| **Region** | US or EU, whichever your Mailgun domain is in. The wrong one fails every time |
 
 ## SendGrid
 
-Connects over SMTP to `smtp.sendgrid.net`. SendGrid's SMTP username is always the literal string `apikey`, which WP Postman sets automatically, so there's no username field here.
+Connects to `smtp.sendgrid.net` on port 587 with TLS. The login is filled in for you.
 
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **From Email** | Sender address. | Must be a verified sender or verified domain in SendGrid, otherwise every message is rejected regardless of how correct the API key is. |
-| **From Name** | Sender display name. | Safe to change anytime. |
-| **API Key** | A SendGrid API key with at least **Mail Send** permission. | Scope it narrowly. A key with only Mail Send access limits the blast radius if it's ever leaked, compared to a full-access key. |
+| Field | What to enter |
+| --- | --- |
+| **From Email** and **From Name** | A sender or domain you've verified in SendGrid |
+| **API Key** | A key with **Mail Send** permission. Leave its other permissions off, so a leaked key can't do much |
 
 ## Gmail
 
-Connects over SMTP to `smtp.gmail.com`. The field names reference OAuth, but the actual authentication is standard SMTP AUTH using a Google **App Password**, not a full OAuth consent flow. Don't go looking for a "Sign in with Google" button, there isn't one.
-
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **Gmail Address** | The Gmail or Google Workspace address recipients see as the sender. | Must match the account the app password below was generated on. |
-| **From Name** | Sender display name. | Safe to change anytime. |
-| **OAuth User Email** | The SMTP username, functionally identical to the Gmail Address field above. | Keep it in sync with Gmail Address to avoid a confusing authentication mismatch. |
-| **Client Secret / App Password** | A 16-character Google App Password, generated after enabling 2-Step Verification on the account. | Requires testing after every regeneration. Google App Passwords can be revoked from the account's security settings at any time without notice to this plugin. |
-| **Encryption** | TLS or SSL. | Leave on TLS unless you have a specific reason to change it. |
-| **SMTP Port** | Defaults to 587. | 587 with TLS is standard. Only change this if Google's documentation for your account type says otherwise. |
-
-<Warning>
-  Google enforces a rolling daily send cap on personal and Workspace accounts, commonly cited around 500 messages per 24 hours for personal Gmail and higher but still capped limits for Workspace. That ceiling makes this method unsuitable for any site sending real transactional volume, order confirmations, password resets, form notifications, all counted together. Reserve it for staging sites, internal tools, or genuinely low-traffic personal projects.
-</Warning>
-
-## Other SMTP
-
-The generic connector. Use this for any provider without a dedicated panel above, including Amazon SES, Postmark, or a private mail server.
-
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **From Email** | Sender address. | Must match a domain or address your chosen provider allows you to send as. |
-| **From Name** | Sender display name. | Safe to change anytime. |
-| **SMTP Host** | Your provider's SMTP hostname. | Copy exactly from provider documentation. Amazon SES hosts are region-specific, for example `email-smtp.us-east-1.amazonaws.com`, and won't work if the region doesn't match where you verified your sending identity. |
-| **SMTP Port** | Common values: 587 (TLS), 465 (SSL), 25 (rarely usable, frequently blocked by hosts). | Requires testing after any change. Start with 587 unless your provider specifically directs otherwise. |
-| **Encryption** | TLS, SSL, or None. | Requires testing after any change. Must match what the host and port combination actually expects, a mismatch here produces a handshake failure that looks identical to a wrong password in the logs. |
-| **SMTP Authentication** | Whether the connection requires a username and password. | Leave enabled. Virtually no production SMTP provider accepts unauthenticated connections anymore. |
-| **Username** | Your SMTP login. | Provider-specific. For Amazon SES this is a generated SMTP username, not your AWS access key ID. |
-| **Password** | Your SMTP password. | Same note as above, this is a dedicated SMTP credential for most providers, not your account's main password or API key. |
-| **Auto TLS** | Lets PHPMailer opportunistically upgrade to TLS if the server offers it, even when Encryption is set to None. | Safe to leave enabled. It only upgrades the connection, it never downgrades a connection you've explicitly set to TLS or SSL. |
-
-## Manual DKIM signing
-
-This accordion sits below the delivery method panels and applies regardless of which method you've selected, with one exception: it has no effect on PHP Mail, since that path bypasses PHPMailer's signing capability entirely. Everything else, including the native WP Postman relay, gets signed if you fill this in and enable it.
-
-This is a separate mechanism from the Auto DKIM check described in the WP Postman relay section above. That one verifies a record WP Stratos manages for you automatically. This one signs outgoing mail with a key you generate and control yourself, useful if you need DKIM under your own domain's DNS rather than WP Stratos's.
-
-| Field | What it does | Guidance |
-| --- | --- | --- |
-| **Enable DKIM Signing** | Master switch for this section. | Requires testing after enabling. A misconfigured key doesn't block sending, it just signs with a broken signature, which some receiving servers treat as worse than no signature at all. |
-| **Domain** | The domain your DKIM key is published for. | Must exactly match the `d=` domain your DNS TXT record uses. |
-| **Selector** | The DKIM selector, the string that appears before `._domainkey` in your DNS record name. | Must exactly match what's published in DNS. A mismatched selector fails silently at the receiving end, your mail sends fine but the signature never validates. |
-| **Private Key (PEM)** | Your DKIM private key, pasted in full including the `-----BEGIN` and `-----END` lines. | Generate this alongside your DNS TXT record, most DNS or email providers walk you through both together. Never share this value outside your own infrastructure. |
-
-<Warning>
-  Publish the matching public key as a DNS TXT record before enabling this. Signing mail with a key that has no published counterpart doesn't just fail to help, it can actively hurt: some spam filters flag a DKIM signature that doesn't validate more harshly than a message with no DKIM signature at all.
-</Warning>
-
-## Testing a change
-
-Every field change is saved with the **Save Changes** button at the bottom of the General tab. After saving, confirm it actually works before moving on:
+Connects to `smtp.gmail.com`. You sign in with a Google **App Password**, so there's no "Sign in with Google" button.
 
 <Steps>
-  <Step title="Open the Test Email tab">
-    Go to **Settings → WP Postman → Test Email**.
+  <Step title="Turn on 2-Step Verification">
+    Do this in your Google account's security settings. App Passwords need it.
   </Step>
-  <Step title="Send to an inbox you can check immediately">
-    Fill in a recipient you have access to right now, not an address you'll check later. The subject and message fields come pre-filled, you can send them as-is.
+  <Step title="Create an App Password">
+    Google gives you 16 characters. Copy them.
   </Step>
-  <Step title="Read the result banner">
-    A success or failure notice appears at the top of the page immediately. Failures for the native relay method point you to the **Debug Log** tab for the full API response. Failures for SMTP-based methods show the SMTP error directly in the banner.
+  <Step title="Fill in the fields">
+    Enter the same address under **Gmail Address** and **OAuth User Email**. Paste the App Password into **Client Secret / App Password**.
   </Step>
-  <Step title="Check the Mail Log entry">
-    Open **Mail Log** and confirm the attempt shows the status and delivery method you expected. This is also where you'll catch a message that reports Sent but never actually arrives, worth a look even on a successful test.
+  <Step title="Leave encryption and port as they are">
+    Gmail uses TLS on port 587.
   </Step>
 </Steps>
 
-<Tip>
-  Do this after every field change, not just after switching delivery methods entirely. A single wrong character in an API key produces a save that looks completely normal until the next real send fails.
-</Tip>
+<Warning>
+  Google limits how many emails an account can send in a day, and everything your site sends counts. Don't use Gmail for a shop.
+</Warning>
+
+If you change your Google password or remove the App Password, email from your site stops until you enter a new one.
+
+## Other SMTP
+
+For any provider that isn't listed, including Amazon SES, Postmark and your own mail server.
+
+| Field | Default | What to enter |
+| --- | --- | --- |
+| **From Email** and **From Name** | | An address your provider lets you send from |
+| **SMTP Host** | | Copy it from your provider. Amazon SES has one per region, like `email-smtp.us-east-1.amazonaws.com` |
+| **SMTP Port** | 587 | 587 goes with TLS and 465 with SSL. Avoid 25, which is often blocked |
+| **Encryption** | TLS | It has to match the port |
+| **SMTP Authentication** | On | Leave it on |
+| **Username** and **Password** | | Many providers have separate SMTP credentials. Amazon SES does, and your AWS access key won't work |
+| **Auto TLS** | On | Uses encryption whenever the server offers it |
+
+<Warning>
+  Avoid setting Encryption to **None**. Your login and emails could travel unprotected.
+</Warning>
+
+<Note>
+  **On WP Postman 3.10.3**, use an SMTP password or key without `<` or `%` in it. If yours has one, generate a new password with your provider.
+</Note>
+
+## Custom DKIM signing
+
+DKIM is a signature that shows an email really came from your domain. On the WP Postman relay it's already taken care of by Auto DKIM. If you use another provider, set up DKIM in that provider's dashboard.
+
+The section at the bottom of the General tab is for signing with a private key of your own. It's called **Custom DKIM Signing** on the relay and **DKIM Signing** on the other methods.
+
+<Warning>
+  **On WP Postman 3.10.3, leave Custom DKIM off** and use Auto DKIM or your provider's DKIM. An invalid signature can hurt delivery more than having none.
+</Warning>
+
+## Send a test after every change
+
+<Steps>
+  <Step title="Save">
+    Click **Save Changes** at the bottom of the General tab.
+  </Step>
+  <Step title="Send a test">
+    Open **Test Email**, enter an address you can check right now and click **Send Email**.
+  </Step>
+  <Step title="Check the inbox and the spam folder">
+    Then open **Mail Log** to see how it was recorded. PHP Mail won't be there.
+  </Step>
+</Steps>
+
+Did the test fail? [Email Delivery](/troubleshooting/email-delivery) goes through the common errors.

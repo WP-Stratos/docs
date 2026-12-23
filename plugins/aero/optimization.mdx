@@ -1,166 +1,165 @@
 ---
-title: "Optimize Your WordPress Site with Aero's Speed Tools"
+title: "Aero Optimization Settings: CSS, JavaScript and Media"
 sidebarTitle: "Optimization"
-description: "Use Aero to minify CSS and JS, defer scripts, convert images to WebP, enable lazy loading, and run database cleanup on your WP Stratos WordPress site."
-keywords: ["minify css js wordpress", "defer javascript wordpress", "core web vitals lcp inp", "font optimization wordpress", "pagespeed insights wordpress", "critical css above the fold"]
+description: "Every setting on Aero's Optimization screen, with its default and when to change it. Covers unused CSS removal, delayed scripts, lazy loading and fonts."
+keywords: ["remove unused css wordpress", "delay javascript wordpress", "defer javascript wordpress", "core web vitals lcp inp", "font optimization wordpress", "lazy load images wordpress"]
 icon: "gauge"
 ---
 
-<Frame>
-  ![Aero V2 10 1 Optimization Screen](/images/Aero-v2-10-1-optimization-screen.png "Aero V2 10 1 Optimization Screen")
-</Frame>
+import AeroVersion from "/snippets/aero-version.mdx";
 
-The Optimization screen (**Aero → Optimization**) is where Aero rewrites your page output: minifying assets, changing how CSS and JS load, self-hosting fonts, and trimming what WordPress core loads on every request. This runs on every render that isn't already served from [Batcache or Edge Cache](/plugins/aero/caching), and it's also the screen most directly responsible for your PageSpeed Insights and Lighthouse scores, since nearly every setting here maps to a specific PSI audit.
+**Aero → Optimization** decides how your pages load. Most people pick a [level](/plugins/aero/setup-wizard#what-each-level-changes) and stop there. This page is for when you want to know what a setting does, or need to change just one.
 
-To verify Aero is actually running on a given page, view source (`Ctrl+U` / `Cmd+Option+U`) and look for a comment near the end reading `Optimized by Aero vX.X.X`. For a full settings summary instead of a single page check, use the [Debug](/plugins/aero/debug) report.
+<AeroVersion />
 
-## Core Optimizations
+Saving here clears Batcache and Edge Cache and starts warming them again, so you don't have to flush anything. The defaults below are for a new install, which starts on Balanced.
 
-On by default, and there's rarely a reason to turn any of these off.
+<Tip>
+  To see what Aero did to a page, view its source and look near the end for a comment starting with `Optimized by Aero`. To see the same page without Aero, add `?aero-off=1` to the address.
+</Tip>
 
-<AccordionGroup>
-  <Accordion title="Minify & Cache CSS: Safe, recommended">
-    Minifies every stylesheet and serves it from Aero's local cache. Pure whitespace and comment removal, no behavior change to your site's appearance.
-  </Accordion>
+## CSS
 
-  <Accordion title="Minify & Cache JavaScript: Safe, recommended">
-    Same idea for scripts. Aero regenerates the minified copy automatically the moment a source file changes, so you never manage this by hand.
-  </Accordion>
-
-  <Accordion title="Compress HTML: Safe, recommended">
-    Strips whitespace and comments from the final rendered HTML. Shaves bytes off every single page load, purely mechanical, no visual effect.
-  </Accordion>
-
-  <Accordion title="Defer JavaScript: Safe, recommended, verify after enabling">
-    Defers non-critical JS so it doesn't block rendering. jQuery is excluded automatically since so much of the WordPress plugin ecosystem assumes it loads synchronously. If a specific script depends on load order in a way defer breaks, add it to [Exclusions](#exclusions) below rather than turning this off site-wide.
-  </Accordion>
-</AccordionGroup>
-
-## Delivery Optimization
-
-This is where PageSpeed scores are actually won or lost. These settings change _when_ and _how_ resources load, which is more impactful than pure minification but also where you're most likely to need to test after flipping a switch.
-
-<AccordionGroup>
-  <Accordion title="Preload the LCP Image: Safe">
-    Detects your page's likely Largest Contentful Paint image, preloads it with `fetchpriority="high"`, and removes lazy-loading from it specifically. This directly answers PageSpeed's "LCP image was lazily loaded" and "LCP image discovered late" warnings, two of the most common LCP-score killers on image-heavy pages.
-  </Accordion>
-
-  <Accordion title="Delay JavaScript Until Interaction: High impact, test after enabling">
-    No JavaScript runs until the visitor moves, scrolls, taps, or types, then everything restores in the original order. Because lab testing tools like Lighthouse never interact with a page, Total Blocking Time collapses, often by one to three full seconds. This is the single highest-leverage setting on this screen for a poor mobile PSI score, and also the one most likely to break something if a script needs to run immediately (a chat widget, an above-fold slider, anything triggering on `DOMContentLoaded`). Test your menus, sliders, and any interactive above-fold element after turning this on, and use **Exclude from Delay** below for anything that broke.
-  </Accordion>
-
-  <Accordion title="Load CSS Asynchronously: High impact, pair with Critical CSS">
-    Stylesheets stop blocking first paint, using a `media="print"` swap technique with a no-JS fallback. Without Critical CSS filled in below, the page can flash unstyled for a moment ("FOUC"). Add your header/hero rules to Critical CSS before or immediately after enabling this to avoid that.
-  </Accordion>
-</AccordionGroup>
-
-### Delay and async fine-tuning
-
-| Field | What it does | Guidance |
+| Setting | Default | What it does |
 | --- | --- | --- |
-| **Delay Fallback Timeout** | Loads JS after a set time even without interaction (None / 5s / 10s) | "None" gives the best score, since it waits purely for real interaction. A timeout is worth setting if you rely on analytics counting passive visitors who never interact, at a modest score cost. |
-| **Exclude from Delay** | One entry per line, matched against script URLs and inline code | Add anything that must run immediately: cookie banners, instant search, live chat triggers. Scripts can also opt out directly with a `data-aero-nodelay` attribute if you control the markup. |
-| **Exclude from Async CSS** | One stylesheet per line | Excluded stylesheets stay render-blocking, which is correct for anything genuinely needed before first paint. Links can opt out with `data-aero-noasync`. |
-| **Critical CSS** | Inlined into `<head>` when Async CSS is on | Paste your above-the-fold rules (header, hero, first-view typography) here, generated from any critical-CSS extraction tool or written by hand. This is what prevents the unstyled flash that async CSS can otherwise cause. |
+| **Remove unused CSS** <Badge color="blue">2.11+</Badge> | On | Puts only the CSS a page uses into the page itself. The full stylesheets load on the first interaction |
+| **Minify CSS files** | On | Serves smaller copies of your stylesheets |
 
-## Font Optimization
-
-Remote web fonts force two serial cross-origin round trips before any text renders at all, consistently one of the largest single PageSpeed penalties on typical WordPress sites. This section is Aero's answer.
+Remove unused CSS makes the biggest difference on phones. It's also the first place to look when part of a page has lost its styling, since Aero can't always tell that a popup or a sticky header will need a style later.
 
 <AccordionGroup>
-  <Accordion title="Optimize Font Loading: Safe, recommended, master switch">
-    Enforces `font-display: swap` everywhere, so text is never blocked waiting on a font download. Text renders immediately in a fallback font and swaps once the real font arrives.
-  </Accordion>
+  <Accordion title="Advanced CSS options">
+    Enter one item per line.
 
-  <Accordion title="Self-Host Google Fonts: Safe, recommended">
-    Downloads Google Fonts into Aero's own cache and serves them from your domain, removing the external `fonts.googleapis.com` / `fonts.gstatic.com` round trips from your critical path entirely. Falls back to remote automatically if a download ever fails, so this degrades gracefully rather than breaking fonts outright.
-  </Accordion>
-
-  <Accordion title="Inline Font CSS: Safe, recommended">
-    Embeds the localized `@font-face` rules directly in `<head>` instead of linking a separate stylesheet, removing one more render-blocking request.
-  </Accordion>
-
-  <Accordion title="Preconnect Hints: Safe, recommended">
-    Warms connections to any font origin that's still remote (fonts.gstatic.com, Adobe Fonts/TypeKit), so the download starts 100 to 500ms sooner when it does happen. Only emitted for providers actually present on a given page, since a preconnect to an unused origin wastes a connection slot rather than helping.
-  </Accordion>
-
-  <Accordion title="Preload Primary Fonts: Safe, recommended">
-    Preloads up to two latin `woff2` faces so your primary text fonts download in parallel with CSS instead of waiting behind it.
-  </Accordion>
-
-  <Accordion title="Disable Google Fonts Entirely: Changes appearance, situational">
-    Strips every Google Fonts request outright, the browser falls back to system fonts. Only for sites deliberately using a system-font stack. This overrides every other font setting above, so leave it off unless that's specifically your intent.
+    | Field | Use it when |
+    | --- | --- |
+    | **Always keep (safelist)** | A popup, menu or slider is missing its styling. Add part of its class or ID, like `my-popup` |
+    | **Leave these stylesheets alone** | One stylesheet causes trouble. Add part of its URL and it loads the normal way. In your own code, use `data-aero-noasync` on the link |
+    | **Additional critical CSS** | You want some CSS at the top of every page. You'll rarely need it with Remove unused CSS on |
+    | **Do not minify** | A stylesheet breaks when it's minified |
   </Accordion>
 </AccordionGroup>
 
 <Note>
-  Adobe Fonts (TypeKit) can't be self-hosted, since kit CSS is licensed and dynamically subset per account. Aero applies preconnect and preload to TypeKit instead of localizing it.
+  Aero 2.10 and older had **Load CSS Asynchronously** and **Critical CSS** here. Remove unused CSS took over from the first one in 2.11. Critical CSS lives on as Additional critical CSS.
 </Note>
 
-The screen also shows a live status row: how many stylesheets and files are localized, and what Aero detected on your last frontend visit (Google Fonts localized vs. remote, TypeKit detected or not). Check this after enabling font optimization to confirm it actually caught your theme's font requests.
+## JavaScript
 
-## Exclusions
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Defer JavaScript** | On | Scripts download in the background and run in their original order once the page is read |
+| **Include jQuery** <Badge color="blue">2.11+</Badge> | On | Defers jQuery as well. Turn it off if you see "jQuery is not defined" in the browser console |
+| **Delay JavaScript until interaction** | Third-party only | Holds scripts back until someone scrolls, taps, types or moves the mouse |
+| **If nobody interacts** | Wait for interaction | Or load the held scripts after 5 or 10 seconds |
+| **Minify JavaScript files** | On | Serves smaller copies of your scripts |
 
-Compatibility escape hatches. If one specific file misbehaves when optimized, exclude that file here instead of disabling the feature for your entire site. Each field takes one entry per line, matched as a case-insensitive fragment of the file URL, so `slider-pro` matches any file with that string anywhere in its path.
+### Delay JavaScript: which option?
 
-| Field | Matches against |
-| --- | --- |
-| **Exclude from CSS Minification** | Stylesheet URLs |
-| **Exclude from JS Minification** | Script URLs |
-| **Exclude from JS Defer** | Script URLs (jQuery is always excluded automatically, you don't need to add it) |
+- **Off** loads everything normally.
+- **Third-party only** holds back analytics, ad pixels and chat widgets. Aero recognizes the common ones, including Google Analytics, Tag Manager, Meta, TikTok, Hotjar, HubSpot and Intercom.
+- **All scripts** holds back everything, including your theme's own scripts. Clicks made while scripts load are replayed.
 
-## WordPress Bloat
+<Warning>
+  With **Wait for interaction**, someone who opens a page and leaves without touching it never loads your analytics or ad pixels, so reports and conversions can come out low. If those numbers matter to you, choose **Load after 5 seconds**. It costs a little speed score.
+</Warning>
 
-WordPress core loads a surprising amount of markup and JavaScript on every page that most sites never use. This section trims it, and it's a section worth reading carefully rather than enabling wholesale, since a few of these genuinely depend on your setup.
+Chat bubbles show up late for the same reason. If yours has to be there right away, add it to **Never delay**.
 
 <AccordionGroup>
-  <Accordion title="Remove Emoji Script: Safe">
-    Drops roughly 15KB of emoji-detection JS/CSS loaded on every page. Emojis still render correctly, since every modern browser supports them natively without WordPress's polyfill.
-  </Accordion>
+  <Accordion title="Advanced JavaScript options">
+    Each line can match a script's URL or its inline code.
 
-  <Accordion title="Clean Up <head>: Safe">
-    Removes the RSD link, Windows Live Writer manifest, shortlink tag, and the WordPress version meta tag. That last one is a minor security win too, since it stops broadcasting your exact core version to anyone looking.
-  </Accordion>
+    | Field | Use it when |
+    | --- | --- |
+    | **Never delay** | A cookie banner, instant search or similar has to run at once. In your own code, use `data-aero-nodelay` |
+    | **Also treat as third-party** <Badge color="blue">2.11+</Badge> | You use a tracker or widget Aero doesn't know |
+    | **Never defer** | A script must run in place, before the rest of the page |
+    | **Do not minify** | A script breaks when it's minified. This field matches URLs only |
 
-  <Accordion title="Disable Embeds: Review before enabling">
-    Removes `wp-embed.js` and oEmbed discovery links. Keep this **off** if other sites embed your posts as rich cards (a common pattern for news and blog content); turn it on if you know that never happens for your content.
-  </Accordion>
-
-  <Accordion title="Remove jQuery Migrate: Review, test after enabling">
-    Frontend only. Safe on modern, actively maintained themes. Only plugins written for pre-2016 jQuery patterns actually need Migrate. Test your interactive elements after enabling; if something breaks, that plugin or theme is the reason, and you may need to leave this off until it's updated.
-  </Accordion>
-
-  <Accordion title="Remove Dashicons for Visitors: Decent impact, review before enabling">
-    Dequeues the ~46KB admin icon font for logged-out visitors. Keep this **off** if your theme displays Dashicons on the public-facing site (some themes do, for social icons or UI elements); it's safe if Dashicons only ever show up in wp-admin.
-  </Accordion>
-
-  <Accordion title="Disable XML-RPC: Recommended, review before enabling">
-    Blocks a common brute-force attack target and removes the X-Pingback header, a genuine security improvement for most sites. Keep this **off** if you use Jetpack or post to your site through the WordPress mobile apps, both of which rely on XML-RPC.
+    Aero also respects `data-no-optimize`, `data-no-defer` and `data-cfasync="false"` on a script tag.
   </Accordion>
 </AccordionGroup>
 
-### Admin-side tuning
+<Tip>
+  A cookie banner usually belongs in **Never delay**, whichever option you choose. You don't want it waiting for a click.
+</Tip>
 
-| Field | Options | Guidance |
+## Images & media
+
+This section covers when images load. Converting them to WebP or AVIF happens on the [Images](/plugins/aero/images) screen.
+
+| Setting | Default | What it does |
 | --- | --- | --- |
-| **Heartbeat API** | Default / Disable on frontend (recommended) / Disable everywhere | Frontend heartbeat polling is almost never needed by anything a typical visitor does. "Everywhere" also silences post-lock warnings in the editor, worth knowing before you pick it if your team relies on those. |
-| **Autosave Interval** | 1 / 2 / 5 minutes | Fewer autosave requests means less admin-side server load. Mostly relevant on sites with heavy concurrent editing. |
-| **Post Revisions Limit** | Number, empty = unlimited | Keeps the posts table lean over time. 5 to 10 is plenty for almost any editorial workflow; leave empty only if you specifically need a long edit history. |
+| **Optimize the main (LCP) image** | On | Finds the biggest image near the top of the page, for phones and desktops separately, and loads it first |
+| **Lazy-load images** <Badge color="blue">2.11+</Badge> | On | Images further down load as you scroll near them |
+| **Load the first images immediately** | 3 | How many images at the top skip lazy loading, from 0 to 20 |
+| **Add missing image dimensions** <Badge color="blue">2.11+</Badge> | On | Stops the page jumping around while images load |
+| **Learn each page from real visits** <Badge color="blue">2.12+</Badge> | On | See below |
+| **Skip rendering far-below sections** <Badge color="blue">2.12+</Badge> | Off | The browser leaves long-page sections until you scroll near them. It needs Learn each page |
+| **Lazy-load iframes** <Badge color="blue">2.11+</Badge> | On | Maps and embeds wait until you scroll near them |
+| **Lightweight YouTube previews** <Badge color="blue">2.11+</Badge> | On | Shows a thumbnail and loads the player on click, which saves about 1 MB per video |
+
+If your logo or header image fades in late, raise **Load the first images immediately**. Turn off YouTube previews if you need autoplay.
+
+### Learning from real visits
+
+<Badge color="blue">Aero 2.12+</Badge>
+
+The first phone visitor and the first desktop visitor to each page do a quick measurement in their browser after the page has loaded. Aero finds out which image was the biggest, what was visible without scrolling and where each section sits. The next version of the page uses that.
+
+- It happens once per page and device type, then again after 30 days or when you edit the page or change the theme
+- The report goes to your own site, at `/wp-json/aero/v1/measure`. It's sent without cookies
+- Aero accepts up to 300 reports an hour
+
+<Note>
+  A security plugin that blocks the REST API for visitors stops this. Aero then falls back to its own estimate, and the page still works.
+</Note>
+
+## Fonts
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Optimize font loading** | On | Shows text straight away in a backup font. The next four settings depend on it |
+| **Self-host Google Fonts** | On | Serves Google Fonts from your domain. If a download fails, the Google version is used |
+| **Inline font CSS** | On | Saves one request |
+| **Preload primary fonts** | On | Fetches your two main font files early |
+| **Preconnect to font providers** | On | Helps with fonts that can't be hosted locally, like Adobe Fonts |
+| **Remove Google Fonts entirely** | Off | Takes them out of the site. **This changes your design** |
+
+Adobe Fonts can't be self-hosted because of their license, so Aero only speeds up the connection.
+
+## HTML & WordPress cleanup
+
+| Setting | Default | Before you change it |
+| --- | --- | --- |
+| **Minify HTML** | On | Safe to leave on |
+| **Remove emoji scripts** | On | Emoji still show up |
+| **Clean up `<head>`** | On | Removes a few old tags and your WordPress version number |
+| **Disable WordPress embeds** | Off | Leave it off if other sites embed your posts |
+| **Remove jQuery Migrate** | Off | Older themes and plugins may need it, so test first |
+| **Remove Dashicons for visitors** | Off | Some themes use these icons on the public site |
+| **Disable XML-RPC** | Off | Blocks a common target for password guessing. Jetpack and the WordPress mobile apps stop working without it |
+
+### Editor and database settings
+
+| Setting | Default | Before you change it |
+| --- | --- | --- |
+| **Heartbeat** | Off on the front end | **Off everywhere** also stops the warning that someone else is editing the same post |
+| **Autosave every** | 1 minute | A longer gap means more lost work if a browser crashes |
+| **Keep revisions** | Unlimited | 5 to 10 is enough for most sites, but you'll have fewer old versions to go back to |
 
 ## Custom CSS
 
-A site-wide custom CSS field, injected on the frontend for all regular visitors. This is a plain styling tool, not an optimization setting, useful for quick fixes (hiding a broken element, patching a layout issue) without editing your theme directly.
+**Site-wide custom CSS** is added to every page for regular visitors. It's good for a quick fix. The CSS field on the [Experimental](/plugins/aero/experimental) screen is a different one and only testing tools see it.
 
-<Note>
-  Guest-Mode-only custom CSS is a separate field, covered on the [Experimental](/plugins/aero/experimental) page. Don't confuse the two: this field's CSS is seen by everyone, that one's is seen only by PageSpeed-style testing tools (Lighthouse, GTmetrix, Pingdom, and more).
-</Note>
+## Which setting helps which metric?
 
-## How this maps to real metrics
+| Metric | Look at |
+| --- | --- |
+| **LCP** (main content is slow to show) | Remove unused CSS, Optimize the main image, fonts, then [WebP and AVIF](/plugins/aero/images) |
+| **INP or TBT** (the page feels stuck) | Delay JavaScript |
+| **CLS** (the page jumps) | Add missing image dimensions and font loading |
+| **TTFB** (nothing happens at first) | [Caching](/plugins/aero/caching) |
 
-If you're chasing a specific Core Web Vitals number, here's the honest mapping:
-
-- **LCP (Largest Contentful Paint)**: Preload the LCP Image, font self-hosting, and Async CSS \+ Critical CSS here, plus [WebP/AVIF conversion](/plugins/aero/images) to shrink the image payload itself.
-- **INP / TBT (interactivity)**: Delay JavaScript Until Interaction is the single biggest lever, by a wide margin.
-- **CLS (layout shift)**: mostly outside this screen's scope; it's usually an image-dimension or web-font-swap issue. Font-display: swap (on by default here) helps, but check your theme for missing width/height attributes on images too.
-
-None of this replaces having genuinely useful content on the page. Speed is a floor, not a ceiling: Google's own [guidance on optimizing for AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) is explicit that a fast, technically clean site is table stakes, not a substitute for content that's actually worth someone's time.
+If a page looks wrong after a change, go to [Fix a page that looks broken](/plugins/aero/fix-a-broken-page).

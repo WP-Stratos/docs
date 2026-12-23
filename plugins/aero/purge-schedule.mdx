@@ -1,46 +1,48 @@
 ---
-title: "Aero Purge Order & Schedule: Sequencing Your Cache Layers"
+title: "Aero Purge Order and Scheduled Cache Clearing"
 sidebarTitle: "Purge & Schedule"
-description: "Control the exact order Aero, Batcache, and Edge Cache purge in, and automate full flushes on a schedule with WP-Cron."
+description: "See the order Aero clears its files, Batcache and Edge Cache, find out why it matters, and set up an automatic flush for content that changes outside WordPress."
 keywords: ["cache purge order", "wp-cron scheduled cache flush", "sequential cache purge", "automate cache flush wordpress"]
 icon: "clock"
 ---
 
+import AeroVersion from "/snippets/aero-version.mdx";
+
+Your site has three caches, and **Flush All Caches** clears them one after another. **Aero → Purge & Schedule** is where you set the order. You can also have a full flush run on a timer.
+
+<AeroVersion />
+
 <Frame>
-  ![Aero Sequential Cache Order\+purge Scheduler V2 10 1](/images/Aero-Sequential-Cache-Order+Purge-Scheduler-v2-10-1.png "Aero Sequential Cache Order+purge Scheduler V2 10 1")
+  ![The Purge Order and Schedule screen in Aero](/images/aero-purge-schedule.png)
 </Frame>
 
-With three cache layers (Aero's minified files, [Batcache](/plugins/aero/caching), [Edge Cache](/plugins/aero/edge-cache)), the _order_ they purge in changes what actually ends up cached. Purge them in the wrong sequence and an upstream layer can re-cache stale content from a layer you haven't cleared yet. This screen (**Aero → Purge & Schedule**) is where you control that sequence and, separately, automate it.
+## Purge order
 
-## Sequential purge order
+The default order starts with the cache closest to WordPress:
 
-Whenever "Flush All Caches" runs (manually, from the admin bar, or on a schedule), each layer purges strictly in the order shown, drag-and-drop to reorder. The default is innermost-out:
+1. **Aero Cache**, the optimized CSS and JavaScript files
+2. **Batcache / Object Cache**, the finished pages on your server
+3. **Edge Cache**, the copies around the world
 
-1. **Aero** (minified CSS/JS)
-2. **Batcache** (object cache \+ full pages)
-3. **Edge** (CDN edge nodes)
+If the edge went first, it could pick up an old page from Batcache before Batcache was cleared, and then keep serving it.
 
-This ordering matters because it prevents a race: if Edge purged first while Batcache still held a stale full-page render, the very next Edge-layer request could re-populate the edge with that stale Batcache copy before Batcache itself gets cleared. Purging innermost-out means each layer is guaranteed clean by the time the layer downstream of it gets touched.
-
-<Tip>
-  Leave the default order alone unless you have a specific, tested reason to change it. If you do reorder, purge everything once by hand afterward and spot-check a page to confirm nothing served stale.
-</Tip>
+<Warning>
+  Keep this order unless support asks you to change it. If you do drag things around, run **Flush All Caches** afterwards and check a page you've just edited.
+</Warning>
 
 ## Scheduled cache clearing
 
-A separate, optional safety net: run the full sequential flush automatically via WP-Cron at a set interval, independent of whether any of the automated triggers on the [Cache screen](/plugins/aero/caching) fired.
+This is off by default and most sites don't need it. The [flush triggers](/plugins/aero/caching#automated-flush-triggers) already react when you edit something.
 
-| Field | What it does | Guidance |
+Turn it on when your content changes without WordPress knowing, for example when another system writes straight to the database.
+
+| Field | Default | Guidance |
 | --- | --- | --- |
-| **Run the full sequential flush automatically** | Master switch for scheduled flushing | Situational. Most sites don't need this if the automated triggers on the Cache screen already cover their update patterns. It's a good fit for sites with content that changes outside WordPress hooks Aero can see, like a database updated directly by an external system. |
-| **Interval** | Hourly through weekly | If you enable scheduling, match the interval to how often your content actually goes stale in ways Aero's triggers wouldn't catch. Daily is a reasonable default; don't go tighter than your actual update cadence, since every scheduled flush is a cold-cache event that the [Cache Warmer](/plugins/aero/cache-warmer) then has to work to recover from. |
-
-The screen shows both the next scheduled run (in UTC) and the last completed run, which is worth checking if you suspect WP-Cron itself isn't firing reliably, a common issue on low-traffic sites since WP-Cron is triggered by page visits by default.
+| **Run the full sequential flush automatically** | Off | Each run empties all three caches |
+| **Interval** | Once Daily | From hourly to weekly. Go as slow as your content allows |
 
 <Note>
-  If `DISABLE_WP_CRON` is set in `wp-config.php`, scheduled flushing depends on your server's real cron hitting `wp-cron.php` directly. Check the [Debug](/plugins/aero/debug) report if scheduled flushes aren't running when expected.
+  Timed flushes use WP-Cron, which runs when someone visits. On a quiet site they can start late. If `DISABLE_WP_CRON` is set in `wp-config.php`, your server's own cron has to call `wp-cron.php`.
 </Note>
 
-## Practical guidance
-
-Think of this screen as configuration you touch rarely, not a daily control panel. Set the purge order once (the default is correct for the overwhelming majority of setups), decide whether you need scheduled flushing on top of your automated triggers, and move on. The real day-to-day value comes from getting [Cache](/plugins/aero/caching) and [Cache Warmer](/plugins/aero/cache-warmer) right; this page just makes sure the mechanics behind "Flush All Caches" behave correctly when they run.
+The screen shows the last run and the next one (in UTC). If those times look wrong, check the [Debug report](/plugins/aero/debug).

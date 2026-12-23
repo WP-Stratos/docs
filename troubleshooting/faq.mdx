@@ -23,7 +23,7 @@ This page collects the most common questions WP Stratos customers ask about thei
 </Accordion>
 
 <Accordion title="Does WP Stratos support WooCommerce?">
-  Yes, WooCommerce is fully supported. WP Stratos applies recommended server settings for e-commerce workloads, and the Aero caching plugin automatically excludes cart, checkout, and account pages from the page cache to prevent session and order conflicts. See the [Cache Issues guide](/troubleshooting/cache-issues) for details on WooCommerce-specific caching behaviour.
+  Yes, WooCommerce is fully supported. WP Stratos applies recommended server settings for e-commerce workloads, and the standard cart, checkout, and account pages are kept out of the page cache automatically. If you renamed those pages or added your own, see [WooCommerce carts and accounts](/troubleshooting/cache-issues#woocommerce-carts-and-accounts).
 </Accordion>
 
 <Accordion title="Are WordPress core updates automatic?">
@@ -81,7 +81,19 @@ This page collects the most common questions WP Stratos customers ask about thei
 <Accordion title="Why do WP Postman, Aero, and WP Stratos Environment keep reactivating?">
   These are managed plugins, core components of the WP Stratos hosting infrastructure. They are automatically reactivated as part of the platform's plugin update process to ensure your site remains stable and correctly configured after each update.
 
-  If you need to disable a specific feature (such as page caching or outgoing email), do so from within the plugin's own settings rather than by deactivating the plugin. See the full explanation and workarounds in the [Plugin Reactivation guide](/troubleshooting/plugin-reactivation).
+  You can turn off most features in the plugin's own settings, and updates leave those choices alone. See [Plugin Reactivation](/troubleshooting/plugin-reactivation) for how to do that.
+</Accordion>
+
+<Accordion title="What is WP Stratos AI?">
+  It lets AI apps such as Claude and ChatGPT work on your WordPress site. It's part of WP Stratos Environment from version 1.8.0. See the [overview](/plugins/wp-stratos-ai/overview).
+</Accordion>
+
+<Accordion title="Can an AI get into my site without me knowing?">
+  Someone with an account on your site has to approve the connection first. By default administrators, editors and authors can do that, and you can limit it to administrators. **WP Stratos AI → Connections** shows who approved what, and **Activity** lists every request.
+</Accordion>
+
+<Accordion title="How do I turn WP Stratos AI off?">
+  Click **Pause AI access** on its dashboard to stop it for now. To keep it off, add `define( 'WP_STRATOS_AI_DISABLED', true );` to `wp-config.php`. [Here's how](/plugins/wp-stratos-ai/overview#turn-it-off-completely).
 </Accordion>
 
 <Accordion title="Can I use a different caching plugin?">

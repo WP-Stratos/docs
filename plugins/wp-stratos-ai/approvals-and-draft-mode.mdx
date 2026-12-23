@@ -1,0 +1,78 @@
+---
+title: "Make AI Ask First: Approvals and Draft Mode"
+sidebarTitle: "Approvals & Draft mode"
+description: "Keep AI changes to drafts, or make an AI app wait for a yes before it deletes something. Both are off by default in WP Stratos AI. Here's how to turn them on."
+keywords: ["wordpress ai approval", "ai draft mode wordpress", "stop ai publishing wordpress", "human in the loop wordpress", "require approval mcp"]
+icon: "shield-check"
+tag: "1.8+"
+---
+
+import AiVersion from "/snippets/ai-version.mdx";
+
+WP Stratos AI has two ways to keep a person in charge. **Draft mode** stops AI apps from publishing, and **Require approval** makes them wait for a yes. Both are off until you turn them on, and you can use them together.
+
+<AiVersion />
+
+## Which do I need?
+
+| Your site | What we suggest |
+| --- | --- |
+| A client site or a shop | Strict draft mode, plus approval for destructive tools |
+| A blog with a few writers | New content draft mode, plus approval for destructive tools |
+| Your own site, and you watch every change | Approval for destructive tools |
+| A staging site | Leave both off if you like |
+
+## Draft mode
+
+Go to **WP Stratos AI → Settings → Draft mode**.
+
+<Frame>
+  ![The Settings screen in WP Stratos AI with roles, draft mode and self-service keys](/images/ai-settings.png)
+</Frame>
+
+| Mode | What an AI app can do |
+| --- | --- |
+| **Off** (default) | Publish new content and edit live pages |
+| **New content** | New posts and pages are saved as drafts. **It can still edit pages that are already live**, and tools from other plugins aren't covered |
+| **Strict** | Nothing goes live. It works on a copy, and a person publishes it |
+
+In Strict mode, tools that can't work on a draft are refused.
+
+## Require approval
+
+<Steps>
+  <Step title="Open the Tools screen">
+    Go to **WP Stratos AI → Tools**.
+  </Step>
+  <Step title="Tick Require approval">
+    Tick it next to **Destructive** for the whole group, or open the group and pick single tools. You can do the same for Write.
+  </Step>
+  <Step title="Save">
+    It applies to every connected app from its next request.
+  </Step>
+</Steps>
+
+### What approving looks like
+
+The AI app stops and shows you what it wants to do. Depending on the app, you answer in the chat or open a link to a page on your site with **Approve** and **Deny**.
+
+- The person who has to approve is **the WordPress user the app is connected as**. Another administrator can't do it for them
+- You have 15 minutes, and an approval works once
+- If you used the link, go back to the chat and ask the app to try again
+
+Read what it's about to do before you approve, especially if the app has been reading web pages, emails or comments. Text in there can try to steer an AI into doing something you didn't ask for.
+
+<Warning>
+  **Automation keys skip approval.** An API token with that option on runs every tool it's allowed to use without stopping. Check for them under **Connections → API tokens**.
+</Warning>
+
+## Lock it for a client site
+
+You can set both in `wp-config.php`, so nobody can change them from wp-admin:
+
+```php
+define( 'WP_STRATOS_AI_DRAFT_MODE', 'strict' );
+define( 'WP_STRATOS_AI_APPROVAL_REQUIRED', true );
+```
+
+`APPROVAL_REQUIRED` covers destructive tools. More options are in [Settings & wp-config](/plugins/wp-stratos-ai/settings).
