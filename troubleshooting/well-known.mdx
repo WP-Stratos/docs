@@ -32,7 +32,7 @@ WP Stratos AI also publishes copies under its own address, for clients that look
 
 WP Stratos passes `/.well-known/oauth-*` straight to WordPress, so on a WP Stratos site the check should pass. If it warns that your host blocks or intercepts `/.well-known/`, the usual cause is the test itself, not a block.
 
-The check works by having your site request its own address. Now and then that request times out (a slow moment, a restart, heavy traffic). When that happens, version 1.8.0 reports that it couldn't check rather than calling it a block, and running the checks again usually clears it.
+The check works by having your site request its own address. Now and then that request times out (a slow moment, a restart, heavy traffic). When that happens, 1.8.0 and later report that it couldn't check rather than calling it a block, and running the checks again usually clears it.
 
 ## What to do about the warning
 
